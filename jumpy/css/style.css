@@ -1,0 +1,374 @@
+/* ==========================================================================
+   PORTAL JUMPY – APERTURE SCIENCE TEST CHAMBER STYLESHEET
+   ========================================================================== */
+
+:root {
+  /* Aperture Brand Colors */
+  --portal-blue: #00a2ff;
+  --portal-blue-glow: rgba(0, 162, 255, 0.35);
+  --portal-blue-strong: rgba(0, 162, 255, 0.85);
+
+  --portal-orange: #ff7b00;
+  --portal-orange-glow: rgba(255, 123, 0, 0.35);
+  --portal-orange-strong: rgba(255, 123, 0, 0.85);
+
+  /* Test Chamber Titanium / Concrete Palette */
+  --aperture-bg: #090c10;
+  --aperture-panel: #13171f;
+  --aperture-panel-header: #1a202a;
+  --aperture-border: #28313f;
+  --aperture-border-subtle: rgba(255, 255, 255, 0.08);
+
+  --aperture-text: #e6edf3;
+  --aperture-muted: #8994a3;
+  --aperture-cyan: #38d4ff;
+
+  /* Dynamische Canvas-Abmessungen */
+  --canvas-width: 800px;
+  --canvas-height: 600px;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--aperture-bg);
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(0, 162, 255, 0.06), transparent 30%),
+    radial-gradient(circle at 90% 80%, rgba(255, 123, 0, 0.06), transparent 30%),
+    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--aperture-text);
+  overflow-x: hidden;
+}
+
+/* Haupt-Container */
+.jumpy-wrapper {
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 3rem;
+  box-sizing: border-box;
+}
+
+/* Kopfbereich: Aperture Chamber Signage */
+.chamber-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+
+.chamber-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  padding: 0.3rem 1rem;
+  border: 1px solid var(--portal-blue);
+  color: var(--portal-blue);
+  background: rgba(0, 162, 255, 0.1);
+  border-radius: 4px;
+  box-shadow: 0 0 12px var(--portal-blue-glow);
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+}
+
+.chamber-badge::before {
+  content: "●";
+  color: var(--portal-blue);
+  animation: pulse-dot 1.8s infinite ease-in-out;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(0.8); }
+}
+
+.chamber-header h1 {
+  font-size: 2.4rem;
+  letter-spacing: 5px;
+  margin: 0;
+  text-transform: uppercase;
+  font-weight: 900;
+  background: linear-gradient(90deg, #ffffff 40%, var(--portal-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 25px rgba(0, 162, 255, 0.25);
+}
+
+/* ==========================================================================
+   SPIEL-ARENA (2-Spalten: Kompaktes Side-Panel + Großer Haupt-Canvas)
+   ========================================================================== */
+.game-arena {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+/* Linkes Panel: Steuerung & Telemetrie */
+.side-panel {
+  background: var(--aperture-panel);
+  border: 1px solid var(--aperture-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+  position: sticky;
+  top: 1.5rem;
+  backdrop-filter: blur(10px);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.1rem;
+  border-bottom: 2px solid var(--aperture-border);
+}
+
+.panel-header.portal-blue-border {
+  border-bottom-color: var(--portal-blue);
+  box-shadow: 0 2px 8px var(--portal-blue-glow);
+}
+
+.panel-header h2 {
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin: 0;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.status-dot.blue {
+  background: var(--portal-blue);
+  box-shadow: 0 0 10px var(--portal-blue-strong);
+}
+
+/* Tastenbelegung */
+.controls-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.controls-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.86rem;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--aperture-border-subtle);
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+  transition: border-color 0.2s ease;
+}
+
+.controls-list li:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.key-group {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+kbd {
+  display: inline-block;
+  background: #202733;
+  color: #ffffff;
+  border: 1px solid #3d495c;
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  padding: 0.18rem 0.5rem;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.text-blue {
+  color: var(--portal-blue);
+  font-weight: 700;
+}
+
+.text-orange {
+  color: var(--portal-orange);
+  font-weight: 700;
+}
+
+.panel-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--aperture-border), transparent);
+  margin: 1.25rem 0;
+}
+
+/* Telemetrie-Box (Aperture Terminal Look) */
+.telemetry-box {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--aperture-border);
+  border-radius: 8px;
+  padding: 0.85rem;
+}
+
+.telemetry-box h3 {
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--aperture-muted);
+  margin: 0 0 0.65rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.telemetry-box h3::after {
+  content: "LIVE";
+  font-size: 0.68rem;
+  color: #00ff88;
+  font-weight: 800;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.35rem 0;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 0.95rem;
+  border-bottom: 1px dotted rgba(255, 255, 255, 0.08);
+}
+
+.stat-row:last-child {
+  border-bottom: none;
+}
+
+.stat-row strong {
+  color: var(--portal-blue);
+  font-size: 1.05rem;
+  text-shadow: 0 0 8px var(--portal-blue-glow);
+}
+
+/* ==========================================================================
+   CANVAS BEREICH (Groß, zentriert, Portal-Look)
+   ========================================================================== */
+.canvas-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.canvas-frame {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px;
+  border-radius: 14px;
+  background: linear-gradient(
+    135deg,
+    var(--portal-blue) 0%,
+    #1d2430 45%,
+    #1d2430 55%,
+    var(--portal-orange) 100%
+  );
+  box-shadow:
+    -12px 0 35px var(--portal-blue-glow),
+    12px 0 35px var(--portal-orange-glow),
+    0 15px 40px rgba(0, 0, 0, 0.7);
+}
+
+/* Aperture Science Eckklammern am Canvas-Rahmen */
+.canvas-frame::before,
+.canvas-frame::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+}
+
+.canvas-frame::before {
+  top: -2px;
+  left: -2px;
+  border-top: 3px solid var(--portal-blue);
+  border-left: 3px solid var(--portal-blue);
+  border-top-left-radius: 12px;
+}
+
+.canvas-frame::after {
+  bottom: -2px;
+  right: -2px;
+  border-bottom: 3px solid var(--portal-orange);
+  border-right: 3px solid var(--portal-orange);
+  border-bottom-right-radius: 12px;
+}
+
+/* Der eigentliche Canvas */
+#gameCanvas {
+  display: block;
+  background-color: #0b0f15;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 50px 50px;
+  border-radius: 8px;
+  width: var(--canvas-width);
+  height: var(--canvas-height);
+  cursor: crosshair;
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
+}
+
+/* Kammeranzeige unter dem Canvas */
+#levelCount {
+  display: block;
+  margin-top: 0.6rem;
+  width: 100%;
+  text-align: right;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--portal-blue);
+  text-shadow: 0 0 10px var(--portal-blue-glow);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (Tablets & kleinere Bildschirme)
+   ========================================================================== */
+@media (max-width: 1100px) {
+  .game-arena {
+    grid-template-columns: 1fr;
+    max-width: 100%;
+  }
+
+  .canvas-container {
+    order: -1;
+  }
+
+  .side-panel {
+    position: static;
+    max-width: 600px;
+    margin: 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+  }
+}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Jumpy – Aperture Science Testkammer</title>
+  <link rel="icon" type="image/png" href="../assets/images/portal-icon.png">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main class="jumpy-wrapper">
+    <div class="chamber-header">
+      <span class="chamber-badge">Aperture Science // Testkammer 01-03</span>
+      <h1>PORTAL JUMPY</h1>
+    </div>
+
+    <!-- 2-Spalten-Layout: Steuerung & Telemetrie (Links) | Haupt-Canvas (Mitte/Rechts) -->
+    <div class="game-arena">
+      
+      <!-- LINKES SIDE-PANEL -->
+      <aside class="side-panel left-panel">
+        <div class="panel-header portal-blue-border">
+          <h2>STEUERKONSOLE</h2>
+          <span class="status-dot blue"></span>
+        </div>
+
+        <ul class="controls-list">
+          <li>
+            <div class="key-group"><kbd>◄</kbd> <kbd>►</kbd></div>
+            <span>Bewegen</span>
+          </li>
+          <li>
+            <div class="key-group">Maus / <kbd>W</kbd><kbd>A</kbd><kbd>X</kbd><kbd>D</kbd></div>
+            <span>Zielen (360°)</span>
+          </li>
+          <li>
+            <div class="key-group"><kbd>J</kbd></div>
+            <span>Sprung (Long Fall Boots)</span>
+          </li>
+          <li>
+            <div class="key-group"><kbd>B</kbd> / Linksklick</div>
+            <span class="text-blue">Blaues Portal</span>
+          </li>
+          <li>
+            <div class="key-group"><kbd>O</kbd> / Rechtsklick</div>
+            <span class="text-orange">Oranges Portal</span>
+          </li>
+          <li>
+            <div class="key-group"><kbd>R</kbd></div>
+            <span>Kammer neu starten</span>
+          </li>
+          <li>
+            <div class="key-group"><kbd>S</kbd></div>
+            <span>Start / Pause / Resume</span>
+          </li>
+        </ul>
+
+        <div class="panel-divider"></div>
+
+        <div class="telemetry-box">
+          <h3>TEST-TELEMETRIE</h3>
+          <div class="stat-row">
+            <span>Kammerzeit:</span>
+            <strong id="hud-timer">00:00.0</strong>
+          </div>
+          <div class="stat-row">
+            <span>Höhe / Score:</span>
+            <strong id="hud-score">0 m</strong>
+          </div>
+        </div>
+      </aside>
+
+      <!-- HAUPT-BEREICH: Vergrößerter Portal-Canvas -->
+      <section class="canvas-container">
+        <div class="canvas-frame">
+          <canvas id="gameCanvas"></canvas>
+          <small id="levelCount">Testchamber 01</small>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Zentraler Footer -->
+  <div id="footer-placeholder"></div>
+
+  <script src="../assets/js/main.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

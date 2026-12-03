@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // Alle 15 Portal-Wiki Quizfragen
   const quizQuestions = [
     {
       question: "Wofür steht die Abkürzung „GLaDOS“?",
@@ -153,14 +152,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   ];
 
-  // DOM-Elemente der quiz.html
   const startScreen = document.getElementById('quiz-start-screen');
-  const questionScreen = document.getElementById('quiz-question-screen');
-  const resultScreen = document.getElementById('quiz-result-screen');
-
-  // Falls wir nicht auf der quiz.html sind, bricht das Skript hier sauber ab
   if (!startScreen) return;
 
+  const questionScreen = document.getElementById('quiz-question-screen');
+  const resultScreen = document.getElementById('quiz-result-screen');
   const subjectNameInput = document.getElementById('subjectName');
   const startBtn = document.getElementById('startQuizBtn');
   const questionCounter = document.getElementById('questionCounter');
@@ -180,11 +176,33 @@ document.addEventListener('DOMContentLoaded', () => {
   let score = 0;
   let subjectName = 'Testsubjekt';
 
-  // Quiz starten
+  // Ergebnis in localStorage speichern (passend zu main.js)
+  function writeResultToFile(name, finalScore, total) {
+    const today = new Date().toLocaleDateString('de-DE', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+
+    const STORAGE_KEY = 'portalWikiLeaderboard';
+    const list = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+    list.push({
+      name: name,
+      score: finalScore,
+      total: total,
+      date: today
+    });
+
+    list.sort((a, b) => b.score - a.score);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  }
+
+
+
   function startQuiz() {
     const rawName = subjectNameInput.value.trim();
     subjectName = rawName !== '' ? rawName : 'Anonymes Testsubjekt';
-
     currentQuestionIndex = 0;
     score = 0;
 
@@ -195,127 +213,82 @@ document.addEventListener('DOMContentLoaded', () => {
     showQuestion();
   }
 
-  // Aktuelle Frage anzeigen
   function showQuestion() {
     feedbackBox.classList.add('hidden');
     answerButtons.innerHTML = '';
 
     const currentQ = quizQuestions[currentQuestionIndex];
-    const total = quizQuestions.length;
+    if (questionCounter) questionCounter.textContent = `Frage ${currentQuestionIndex + 1} / ${quizQuestions.length}`;
+    if (currentScoreDisplay) currentScoreDisplay.textContent = `Punkte: ${score}`;
+    if (progressBar) progressBar.style.width = `${(currentQuestionIndex / quizQuestions.length) * 100}%`;
 
-    questionCounter.textContent = `Frage ${currentQuestionIndex + 1} von ${total}`;
-    currentScoreDisplay.textContent = `Punkte: ${score}`;
-    progressBar.style.width = `${(currentQuestionIndex / total) * 100}%`;
     questionText.textContent = currentQ.question;
 
-    currentQ.answers.forEach((answerText, index) => {
+    currentQ.answers.forEach((answer, index) => {
       const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'answer-btn';
-      btn.textContent = answerText;
+      btn.textContent = answer;
+      btn.classList.add('answer-btn');
       btn.addEventListener('click', () => selectAnswer(index, btn));
       answerButtons.appendChild(btn);
     });
   }
 
-  // Antwort auswerten
-  function selectAnswer(selectedIndex, clickedBtn) {
+  function selectAnswer(selectedIndex, selectedBtn) {
     const currentQ = quizQuestions[currentQuestionIndex];
-    const allButtons = answerButtons.querySelectorAll('.answer-btn');
-    const isCorrect = selectedIndex === currentQ.correct;
+    const allButtons = answerButtons.querySelectorAll('button');
+    allButtons.forEach(b => b.disabled = true);
 
-    // Alle Buttons sperren & richtige/falsche Antwort markieren
-    allButtons.forEach((btn, idx) => {
-      btn.disabled = true;
-      if (idx === currentQ.correct) {
-        btn.classList.add('correct');
-      }
-    });
-
-    if (isCorrect) {
+    if (selectedIndex === currentQ.correct) {
       score++;
-      currentScoreDisplay.textContent = `Punkte: ${score}`;
-      feedbackText.innerHTML = `<strong>✅ Korrekt!</strong> ${currentQ.explanation}`;
+      selectedBtn.classList.add('correct');
+      if (currentScoreDisplay) currentScoreDisplay.textContent = `Punkte: ${score}`;
     } else {
-      clickedBtn.classList.add('wrong');
-      feedbackText.innerHTML = `<strong>❌ Falsch!</strong> ${currentQ.explanation}`;
+      selectedBtn.classList.add('wrong');
+      allButtons[currentQ.correct].classList.add('correct');
     }
 
-    // Beim letzten Schritt Button-Text anpassen
-    if (currentQuestionIndex === quizQuestions.length - 1) {
-      nextBtn.textContent = 'Auswertung anzeigen →';
-    } else {
-      nextBtn.textContent = 'Nächste Frage →';
-    }
-
-    feedbackBox.classList.remove('hidden');
+    if (feedbackText) feedbackText.textContent = currentQ.explanation;
+    if (feedbackBox) feedbackBox.classList.remove('hidden');
   }
 
-  // Nächste Frage oder Endergebnis
-    function handleNext() {
-        currentQuestionIndex++;
-        if (currentQuestionIndex < quizQuestions.length) {
-            showQuestion();
-        } else {
-            showResults();
-        }
+  function showResults() {
+    questionScreen.classList.add('hidden');
+    resultScreen.classList.remove('hidden');
+
+    if (finalScoreNumber) finalScoreNumber.textContent = score;
+    if (finalTotalNumber) finalTotalNumber.textContent = quizQuestions.length;
+
+    if (gladosComment) {
+      if (score === quizQuestions.length) {
+        gladosComment.textContent = `Beeindruckend, ${subjectName}. Du hast tatsächlich nicht versagt. Es gibt Kuchen.`;
+      } else if (score >= 10) {
+        gladosComment.textContent = `Akzeptable Leistung, ${subjectName}. Für ein menschliches Gehirn.`;
+      } else {
+        gladosComment.textContent = `Enttäuschend, ${subjectName}. Selbst ein kaputter Geschützturm hätte mehr gewusst.`;
+      }
     }
 
-    // Ergebnis anzeigen & in Bestenliste speichern
-    function showResults() {
-        questionScreen.classList.add('hidden');
-        resultScreen.classList.remove('hidden');
-        progressBar.style.width = '100%';
+    // Ergebnis speichern
+    writeResultToFile(subjectName, score, quizQuestions.length);
+  }
 
-        const total = quizQuestions.length;
-        finalScoreNumber.textContent = score;
-        finalTotalNumber.textContent = total;
-
-        const cakeReward = document.getElementById('cakeEasterEgg');
-
-        // Passender GLaDOS-Spruch & Kuchen-Check je nach Punktzahl
-        if (score === total) {
-        gladosComment.textContent = `„Unglaublich, ${subjectName}. Volle Punktzahl. Ich habe die Notfall-Verbrennungsgrube vorerst wieder geschlossen. Hier ist dein Kuchen.“`;
-        if (cakeReward) cakeReward.classList.remove('hidden');
-        } else {
-        if (cakeReward) cakeReward.classList.add('hidden');
-
-        if (score >= 11) {
-            gladosComment.textContent = `„Beeindruckend für ein menschliches Gehirn, ${subjectName}. Du bist fast so kompetent wie ein defekter Persönlichkeitskern.“`;
-        } else if (score >= 6) {
-            gladosComment.textContent = `„Mittelmäßig, ${subjectName}. Deine Testergebnisse liegen exakt im Bereich einer durchschnittlichen Kartoffelbatterie.“`;
-        } else {
-            gladosComment.textContent = `„Katastrophal, ${subjectName}. Selbst Wheatley hätte mehr Fragen richtig geraten. Bitte begib dich umgehend in die Testkammer für Geschütztürme.“`;
-        }
-        }
-
-        saveScoreToLeaderboard(subjectName, score, total);
-    }
-
-
-    // Ergebnis im localStorage speichern (Top 5)
-    function saveScoreToLeaderboard(name, points, maxPoints) {
-        const STORAGE_KEY = 'portalWikiLeaderboard';
-        const existingData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-        const today = new Date().toLocaleDateString('de-DE', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric'
-        });
-
-        existingData.push({
-            name: name,
-            score: points,
-            total: maxPoints,
-            date: today
-        });
-
-        // Nach höchster Punktzahl sortieren & auf Top 5 begrenzen
-        existingData.sort((a, b) => b.score - a.score);
-        const topFive = existingData.slice(0, 5);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(topFive));
-        }
-        startBtn.addEventListener('click', startQuiz);
-        nextBtn.addEventListener('click', handleNext);
-        restartBtn.addEventListener('click', startQuiz);
+    
+  if (startBtn) startBtn.addEventListener('click', startQuiz);
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizQuestions.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
     });
+  }
+
+  if (restartBtn) {
+    restartBtn.addEventListener('click', () => {
+      resultScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+    });
+  }
+});

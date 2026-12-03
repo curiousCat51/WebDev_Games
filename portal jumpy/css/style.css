@@ -1,0 +1,293 @@
+:root {
+  --portal-blue: #00a2ff;
+  --portal-blue-glow: rgba(0, 162, 255, 0.25);
+  --portal-blue-strong-glow: rgba(0, 162, 255, 0.7);
+  --portal-orange: #ff7b00;
+  --portal-orange-glow: rgba(255, 123, 0, 0.25);
+  --portal-orange-strong-glow: rgba(255, 123, 0, 0.7);
+  --aperture-bg: #12151a;
+  --aperture-panel: #1b2028;
+  --aperture-border: #2e3744;
+  --aperture-text: #e6edf3;
+  --aperture-muted: #8b949e;
+  --canvas-height: 680;
+  --canvas-width: 480;
+}
+
+.jumpy-wrapper {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+  color: var(--aperture-text);
+}
+
+/* Kopfbereich der Testkammer */
+.chamber-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.chamber-badge {
+  display: inline-block;
+  font-family: monospace;
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--portal-blue);
+  color: var(--portal-blue);
+  background: rgba(0, 162, 255, 0.08);
+  border-radius: 4px;
+  margin-bottom: 0.5rem;
+}
+
+.chamber-header h1 {
+  font-size: 2.2rem;
+  letter-spacing: 3px;
+  margin: 0.25rem 0;
+  text-transform: uppercase;
+}
+
+.chamber-header p {
+  color: var(--aperture-muted);
+  max-width: 600px;
+  margin: 0 auto;
+  font-size: 0.95rem;
+}
+
+/* 3-Spalten-Arena */
+.game-arena {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+  justify-content: center;
+}
+
+/* Side-Panels (Links & Rechts) */
+.side-panel {
+  background: var(--aperture-panel);
+  border: 1px solid var(--aperture-border);
+  border-radius: 8px;
+  padding: 1.25rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid var(--aperture-border);
+}
+
+.panel-header.portal-blue-border {
+  border-bottom-color: var(--portal-blue);
+}
+
+.panel-header.portal-orange-border {
+  border-bottom-color: var(--portal-orange);
+}
+
+.panel-header h2 {
+  font-size: 1rem;
+  letter-spacing: 1.5px;
+  margin: 0;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.status-dot.blue {
+  background: var(--portal-blue);
+  box-shadow: 0 0 8px var(--portal-blue);
+}
+
+.status-dot.orange {
+  background: var(--portal-orange);
+  box-shadow: 0 0 8px var(--portal-orange);
+}
+
+/* Linkes Panel: Tastenbelegung */
+.controls-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.controls-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 0.5rem 0.65rem;
+  border-radius: 5px;
+}
+
+kbd {
+  background: #28303d;
+  border: 1px solid #445063;
+  border-bottom-width: 3px;
+  border-radius: 4px;
+  padding: 0.15rem 0.45rem;
+  font-family: monospace;
+  font-size: 0.78rem;
+  color: #fff;
+}
+
+.text-blue { color: var(--portal-blue); font-weight: 600; }
+.text-orange { color: var(--portal-orange); font-weight: 600; }
+
+.panel-divider {
+  height: 1px;
+  background: var(--aperture-border);
+  margin: 1.25rem 0;
+}
+
+/* Telemetrie-Anzeige */
+.telemetry-box h3,
+.dev-section h3 {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--aperture-muted);
+  margin: 0 0 0.6rem;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0;
+  font-family: monospace;
+  font-size: 0.95rem;
+}
+
+/* Mitte: Canvas-Rahmen mit Portal-Glow */
+.canvas-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.canvas-frame {
+  width: fit-content;
+  position: relative;
+  max-width: 100%;
+  padding: 6px;
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    var(--portal-blue),
+    #2e3744 50%,
+    var(--portal-orange)
+  );
+  box-shadow:
+    -8px 0 25px var(--portal-blue-glow),
+    8px 0 25px var(--portal-orange-glow);
+}
+
+#gameCanvas {
+  display: block;
+  background-color: #0d1015;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  border-radius: 6px;
+  width: var(--canvas-width);
+  height: var(--canvas-height);
+}
+
+/* Rechtes Panel: Entwickler-Infos */
+.dev-section {
+  margin-bottom: 1.25rem;
+}
+
+.dev-section:last-child {
+  margin-bottom: 0;
+}
+
+.dev-section p {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #c9d1d9;
+  margin: 0;
+}
+
+.arch-list {
+  padding-left: 1.1rem;
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: #c9d1d9;
+}
+
+.arch-list li {
+  margin-bottom: 0.4rem;
+}
+
+code {
+  background: rgba(0, 162, 255, 0.12);
+  color: var(--portal-blue);
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
+  font-family: monospace;
+  font-size: 0.82rem;
+}
+
+.progress-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-family: monospace;
+  font-size: 0.8rem;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 0.65rem;
+  border-left: 3px solid var(--portal-orange);
+  border-radius: 0 4px 4px 0;
+}
+
+/* Responsive Anpassung für kleinere Bildschirme */
+@media (max-width: 1150px) {
+  .game-arena {
+    grid-template-columns: 1fr;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .canvas-container {
+    order: -1; /* Canvas auf schmalen Bildschirmen nach oben setzen */
+  }
+}
+
+#info{
+  position: fixed;
+  /* display: none; */
+  text-align: center;
+  top: calc(var(--canvas-height / 2));
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--portal-blue-strong-glow);
+  background-color: var(--portal-orange-glow);
+  width: var(--canvas-width);
+  padding: 60px 0px;
+  z-index: 10;
+}
+
+#levelCount {
+  display: block;
+  opacity: 0.6;
+  width: 100%;
+  height: fit-content;
+  text-align: right;
+  font-size: 14px;
+  color: var(--portal-blue);
+}

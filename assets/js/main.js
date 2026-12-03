@@ -107,25 +107,28 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* Quiz-Bestenliste, Fun-Facts und visuelle Portal-Effekte. */
-const leaderboardBody = document.getElementById('leaderboard-body');
-const clearLeaderboardBtn = document.getElementById('clearLeaderboardBtn');
-const STORAGE_KEY = 'portalWikiLeaderboard';
+document.addEventListener('DOMContentLoaded', () => {
+  const leaderboardBody = document.getElementById('leaderboard-body');
+  const clearLeaderboardBtn = document.getElementById('clearLeaderboardBtn');
+  const exportLeaderboardBtn = document.getElementById('exportLeaderboardBtn');
+  const importLeaderboardInput = document.getElementById('importLeaderboardInput');
+  const STORAGE_KEY = 'portalWikiLeaderboard';
 
-function renderLeaderboard() {
-  if (!leaderboardBody) return;
+  function renderLeaderboard() {
+    if (!leaderboardBody) return;
 
-  const scores = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    const scores = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 
-  if (scores.length === 0) {
-    leaderboardBody.innerHTML = `
-      <tr>
-        <td colspan="4" class="empty-board">Noch keine Testergebnisse vorhanden. Starte das Quiz!</td>
-      </tr>
-    `;
-    return;
+    if (scores.length === 0) {
+      leaderboardBody.innerHTML = `
+        <tr>
+          <td colspan="4" class="empty-board">Noch keine Testergebnisse vorhanden. Starte das Quiz!</td>
+        </tr>
+      `;
+      return;
     }
 
-    leaderboardBody.innerHTML = scores.map((entry, index) => `
+    leaderboardBody.innerHTML = scores.slice(0, 5).map((entry, index) => `
       <tr>
         <td>#${index + 1}</td>
         <td>${entry.name}</td>
@@ -139,14 +142,59 @@ function renderLeaderboard() {
     renderLeaderboard();
   }
 
+  // Bestenliste zurücksetzen
   if (clearLeaderboardBtn) {
     clearLeaderboardBtn.addEventListener('click', () => {
-      localStorage.removeItem(STORAGE_KEY);
-      renderLeaderboard();
+      if (confirm('Sollen alle gespeicherten Testergebnisse unwiderruflich gelöscht werden?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        renderLeaderboard();
+      }
     });
   }
 
-    // 6. Aperture Science Fun-Facts auf der Startseite
+  // EXPORT: Bestenliste als bestenliste.json herunterladen
+  if (exportLeaderboardBtn) {
+    exportLeaderboardBtn.addEventListener('click', () => {
+      const scores = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      const blob = new Blob([JSON.stringify(scores, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'bestenliste.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  // IMPORT: Vorhandene bestenliste.json einlesen & Tabelle aktualisieren
+  if (importLeaderboardInput) {
+    importLeaderboardInput.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const importedScores = JSON.parse(e.target.result);
+          if (!Array.isArray(importedScores)) throw new Error('Ungültiges Format');
+
+          importedScores.sort((a, b) => b.score - a.score);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(importedScores));
+          renderLeaderboard();
+          alert('Bestenliste erfolgreich aus Datei importiert!');
+        } catch (err) {
+          alert('Fehler: Die ausgewählte Datei ist keine gültige bestenliste.json.');
+        }
+        importLeaderboardInput.value = '';
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  // 6. Aperture Science Fun-Facts auf der Startseite
   const funFactText = document.getElementById('funFactText');
   const nextFactBtn = document.getElementById('nextFactBtn');
 
@@ -177,7 +225,7 @@ function renderLeaderboard() {
     nextFactBtn.addEventListener('click', showNextFact);
   }
 
-    // 7. Interaktiver Portal-Effekt bei jedem Mausklick (Blau / Orange im Wechsel)
+  // 7. Interaktiver Portal-Effekt bei jedem Mausklick (Blau / Orange im Wechsel)
   let nextPortalIsBlue = true;
 
   document.addEventListener('click', (e) => {
@@ -187,17 +235,14 @@ function renderLeaderboard() {
     portal.style.top = `${e.clientY}px`;
 
     document.body.appendChild(portal);
-
-    // Farbe für den nächsten Klick wechseln
     nextPortalIsBlue = !nextPortalIsBlue;
 
-    // Element nach Ablauf der Animation wieder sauber entfernen
     setTimeout(() => {
       portal.remove();
     }, 600);
   });
 
-    // 8. Custom Portal-Fadenkreuz-Cursor (funktioniert in Firefox & allen Browsern)
+  // 8. Custom Portal-Fadenkreuz-Cursor
   const customCursor = document.createElement('div');
   customCursor.className = 'portal-cursor';
   customCursor.innerHTML = '<span class="cursor-dot"></span>';
@@ -208,7 +253,6 @@ function renderLeaderboard() {
     customCursor.style.top = `${e.clientY}px`;
   });
 
-  // Hover-Effekt bei klickbaren Elementen
   document.addEventListener('mouseover', (e) => {
     if (e.target.closest('a, button, input, label, .quick-tile')) {
       customCursor.classList.add('is-hovering');
@@ -221,7 +265,6 @@ function renderLeaderboard() {
     }
   });
 
-  // Cursor ausblenden, wenn die Maus das Browserfenster verlässt
   document.addEventListener('mouseleave', () => {
     customCursor.style.opacity = '0';
   });
@@ -229,4 +272,4 @@ function renderLeaderboard() {
   document.addEventListener('mouseenter', () => {
     customCursor.style.opacity = '1';
   });
-
+});

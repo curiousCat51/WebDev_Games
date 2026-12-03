@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Jumpy – Aperture Science Testkammer</title>
+  <link rel="icon" type="image/png" href="../assets/images/portal-icon.png">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main class="jumpy-wrapper">
+    <div class="chamber-header">
+      <span class="chamber-badge">TESTKAMMER // PROTOTYP 04</span>
+      <h1>PORTAL JUMPY</h1>
+    </div>
+
+    <!-- 3-Spalten-Layout: Controls (Links) | Canvas (Mitte) | Dev-Infos (Rechts) -->
+    <div class="game-arena">
+      
+      <!-- LINKES SIDE-PANEL: Steuerung & Status -->
+      <aside class="side-panel left-panel">
+        <div class="panel-header portal-blue-border">
+          <h2>STEUERUNG</h2>
+          <span class="status-dot blue"></span>
+        </div>
+
+        <ul class="controls-list">
+          <li>
+            <div class="key-group"><kbd>◄</kbd></div>
+            <span>Links bewegen</span>
+          </li>
+          <li>
+            <div class="key-group"><kbd>►</kbd></div>
+            <span>Rechts bewegen</span>
+          </li>
+          <li>
+            <div class="key-group"><kbd>J</kbd></div>
+            <span>Sprung (Long Fall Boots)</span>
+          </li>
+          <li>
+            <div class="key-group"><kbd>B</kbd></div>
+            <span class="text-blue">Blaues Portal öffnen</span>
+          </li>
+          <li>
+            <div class="key-group"><kbd>O</kbd></div>
+            <span class="text-orange">Oranges Portal öffnen</span>
+          </li>
+          <li>
+            <div class="key-group"><kbd>R</kbd></div>
+            <span>Testkammer neu starten</span>
+          </li>
+        </ul>
+
+        <div class="panel-divider"></div>
+
+        <div class="telemetry-box">
+          <h3>TEST-TELEMETRIE</h3>
+          <div class="stat-row">
+            <span>Zeit:</span>
+            <strong id="hud-timer">00:00.0</strong>
+          </div>
+          <div class="stat-row">
+            <span>Höhe / Score:</span>
+            <strong id="hud-score">0 m</strong>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MITTE: Spiel-Canvas -->
+      <section class="canvas-container">
+        <div class="canvas-frame">
+          <canvas id="gameCanvas"></canvas>
+          <small id="levelCount"></small>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Zentraler Footer aus main.js -->
+  <div id="footer-placeholder"></div>
+
+  <script src="../assets/js/main.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
