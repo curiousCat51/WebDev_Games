@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inversion</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./css/styling.css">
+</head>
+<body>
+  <div id="appLayout">
+    <!-- Linkes Panel: Entwickler-Tools (Alt + D) -->
+    <aside id="devPanel" class="side-panel">
+      <h3>Dev-Tools [Alt+D]</h3>
+      <div id="devStats" class="debug-stats">
+        FPS: --<br>
+        Pos: 0, 0<br>
+        Vel: 0.0, 0.0<br>
+        Grounded: false
+      </div>
+      <div class="panel-row">
+        <label>
+          <span>Hitboxen & Eckpunkte</span>
+          <input type="checkbox" id="toggleHitboxes">
+        </label>
+        <label>
+          <span>Zeitlupe (0.3x)</span>
+          <input type="checkbox" id="toggleSlowMo">
+        </label>
+      </div>
+      <button id="spawnCrateBtn">+ Kiste spawnen</button>
+    </aside>
+
+    <!-- Mitte: Spielfeld -->
+    <div id="gameContainer">
+      <canvas id="geometryCanvas" width="724.8" height="362.4"></canvas>
+
+      <button id="pauseButton" aria-label="Spiel pausieren" title="Pause (P / Esc)">
+        <svg id="pauseIcon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+          <rect x="3" y="2" width="3.5" height="12" rx="1" />
+          <rect x="9.5" y="2" width="3.5" height="12" rx="1" />
+        </svg>
+        <svg id="playIcon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="display: none;">
+          <polygon points="4,2 14,8 4,14" />
+        </svg>
+      </button>
+
+      <div id="menuOverlay" class="screen-overlay visible">
+        <h2>Inversion</h2>
+        <p>Wähle ein Level zum Starten:</p>
+        <div id="levelButtons" class="button-group"></div>
+      </div>
+
+      <div id="pauseOverlay" class="screen-overlay">
+        <h2>Pausiert</h2>
+        <div class="button-group">
+          <button id="resumeBtn">Fortsetzen</button>
+          <button id="restartBtn">Neu starten</button>
+          <button id="quitBtn" class="danger">Beenden</button>
+        </div>
+      </div>
+
+      <div id="completeOverlay" class="screen-overlay">
+        <h2>Level geschafft!</h2>
+        <div class="button-group">
+          <button id="nextLevelBtn">Nächstes Level</button>
+          <button id="completeMenuBtn">Zum Menü</button>
+        </div>
+      </div>
+      
+      <div id="gameOverOverlay" class="screen-overlay">
+        <h2>Game Over</h2>
+        <div class="button-group">
+          <button id="restartBtn">Erneut versuchen</button>
+          <button id="completeMenuBtn">Zum Menü</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Rechtes Panel: Cheats (Alt + C) -->
+    <aside id="cheatPanel" class="side-panel">
+      <h3>Cheats [Alt+C]</h3>
+      <div class="panel-row">
+        <label>
+          <span>Mid-Air Gravitation</span>
+          <input type="checkbox" id="cheatAirGravity">
+        </label>
+        <label>
+          <span>Super-Sprung (1.45x)</span>
+          <input type="checkbox" id="cheatSuperJump">
+        </label>
+        <label>
+          <span>Schwerelos (Fly)</span>
+          <input type="checkbox" id="cheatZeroGravity">
+        </label>
+      </div>
+      <button id="cheatTeleportGoalBtn">Zum Ziel teleportieren</button>
+      <button id="cheatNextLevelBtn">Level überspringen</button>
+    </aside>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

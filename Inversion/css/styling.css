@@ -1,0 +1,206 @@
+:root {
+      --bg-dark: #1e1e2e;
+      --panel-bg: #282a36;
+      --accent-blue: #3498db;
+      --accent-blue-hover: #2980b9;
+      --accent-danger: #e74c3c;
+      --accent-danger-hover: #c0392b;
+      --text-light: #f8f8f2;
+    }
+
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background-color: var(--bg-dark);
+      font-family: system-ui, -apple-system, sans-serif;
+      color: var(--text-light);
+      overflow: hidden;
+    }
+
+    #appLayout {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      height: 362.4px;
+    }
+
+    /* Einklappbare Seitenleisten für Dev-Tools & Cheats */
+    .side-panel {
+      width: 0;
+      opacity: 0;
+      overflow: hidden;
+      background: var(--panel-bg);
+      border-radius: 8px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+      transition: width 0.22s ease, opacity 0.18s ease, padding 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-sizing: border-box;
+      white-space: nowrap;
+    }
+
+    .side-panel.open {
+      width: 230px;
+      opacity: 1;
+      padding: 14px;
+    }
+
+    .side-panel h3 {
+      margin: 0 0 4px 0;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #8be9fd;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 6px;
+    }
+
+    #cheatPanel h3 {
+      color: #ff79c6;
+    }
+
+    .panel-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .panel-row label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .side-panel button {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 6px;
+      background: #44475a;
+      color: var(--text-light);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .side-panel button:hover {
+      background: #6272a4;
+    }
+
+    .debug-stats {
+      font-family: monospace;
+      font-size: 11px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 8px;
+      border-radius: 6px;
+      line-height: 1.5;
+    }
+
+    /* Spielfeld-Container */
+    #gameContainer {
+      position: relative;
+      width: 724.8px;
+      height: 362.4px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    canvas {
+      display: block;
+      background-color: #ffffff;
+    }
+
+    /* Pause-Button oben rechts */
+    #pauseButton {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 38px;
+      height: 38px;
+      border: 1.5px solid rgba(44, 62, 80, 0.2);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(6px);
+      color: #2c3e50;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+      z-index: 10;
+    }
+
+    #pauseButton:hover {
+      background: #ffffff;
+      transform: scale(1.06);
+    }
+
+    #pauseButton.is-paused {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue-hover);
+    }
+
+    /* Vollbild-Overlays für Menü, Pause & Level-Abschluss */
+    .screen-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(30, 30, 46, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      z-index: 20;
+    }
+
+    .screen-overlay.visible {
+      display: flex;
+    }
+
+    .screen-overlay h2 {
+      margin: 0 0 6px 0;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .screen-overlay button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent-blue);
+      color: #ffffff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .screen-overlay button:hover {
+      background: var(--accent-blue-hover);
+    }
+
+    .screen-overlay button.danger {
+      background: var(--accent-danger);
+    }
+
+    .screen-overlay button.danger:hover {
+      background: var(--accent-danger-hover);
+    }
