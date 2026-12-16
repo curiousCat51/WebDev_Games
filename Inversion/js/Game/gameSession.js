@@ -1,5 +1,5 @@
 import { createPlayerEntity } from '../entities/entityFactories.js';
-import { syncEntityShapes } from '../entities/physicsSystem.js';
+import { syncEntityShapes } from '../Entities/physicsSystem.js';
 import { getRegisteredLevels } from './levels.js';
 
 /**
@@ -91,22 +91,43 @@ export const createGameSession = (onStateChange) => {
     state.score += points;
     notifySubscribers();
   }
+  
+  const setScore = (points) => {
+    state.score = points;
+    notifySubscribers();
+  }
 
   const damagePlayer = (damage = 1) => {
+    if (state.invulnerableTimer === Infinity) return;
     if (state.invulnerableTimer > 0) return;
 
     state.playerLives -= damage;
     state.invulnerableTimer = 90;
+    console.log(`Es wurde ${damage} Schaden genommen`);
+    notifySubscribers();
 
     if (state.playerLives <= 0) {
       state.status = 'GAME_OVER';
       notifySubscribers();
       return;
     }
+  }
+
+  const addLives = (lives) => {
+    state.playerLives += lives;
+    notifySubscribers();
+  }
+
+  const setLives = (lives) => {
+    state.playerLives = lives;
     notifySubscribers();
   }
 
   const updateSessionTimers = (deltaTime) => {
+    if (state.invulnerableTimer === Infinity)
+    {
+      return;
+    }
     state.invulnerableTimer = Math.max(0, state.invulnerableTimer - deltaTime);
   }
 
@@ -123,6 +144,9 @@ export const createGameSession = (onStateChange) => {
     toggleGravity,
     checkLevelCompletion,
     addScore,
+    setScore,
+    addLives,
+    setLives,
     damagePlayer,
     updateSessionTimers
   };

@@ -9,27 +9,6 @@
 </head>
 <body>
   <div id="appLayout">
-    <!-- Linkes Panel: Entwickler-Tools (Alt + D) -->
-    <aside id="devPanel" class="side-panel">
-      <h3>Dev-Tools [Alt+D]</h3>
-      <div id="devStats" class="debug-stats">
-        FPS: --<br>
-        Pos: 0, 0<br>
-        Vel: 0.0, 0.0<br>
-        Grounded: false
-      </div>
-      <div class="panel-row">
-        <label>
-          <span>Hitboxen & Eckpunkte</span>
-          <input type="checkbox" id="toggleHitboxes">
-        </label>
-        <label>
-          <span>Zeitlupe (0.3x)</span>
-          <input type="checkbox" id="toggleSlowMo">
-        </label>
-      </div>
-      <button id="spawnCrateBtn">+ Kiste spawnen</button>
-    </aside>
 
     <!-- Mitte: Spielfeld -->
     <div id="gameContainer">
@@ -71,33 +50,28 @@
       <div id="gameOverOverlay" class="screen-overlay">
         <h2>Game Over</h2>
         <div class="button-group">
-          <button id="restartBtn">Erneut versuchen</button>
-          <button id="completeMenuBtn">Zum Menü</button>
+          <button id="gameOverRestartBtn">Neu starten</button>
+          <button id="gameOverMenuBtn">Zum Menü</button>
         </div>
       </div>
     </div>
 
-
-    <!-- Rechtes Panel: Cheats (Alt + C) -->
-    <aside id="cheatPanel" class="side-panel">
-      <h3>Cheats [Alt+C]</h3>
-      <div class="panel-row">
-        <label>
-          <span>Mid-Air Gravitation</span>
-          <input type="checkbox" id="cheatAirGravity">
-        </label>
-        <label>
-          <span>Super-Sprung (1.45x)</span>
-          <input type="checkbox" id="cheatSuperJump">
-        </label>
-        <label>
-          <span>Schwerelos (Fly)</span>
-          <input type="checkbox" id="cheatZeroGravity">
-        </label>
+    <!-- Side Panel: Entwickler-Tools (Alt + D) -->
+    <aside id="devPanel" class="side-panel">
+      <h3>Dev-Tools</h3>
+      <div id="devStats" class="debug-stats">
+        FPS: --<br>
+        Pos: 0, 0<br>
+        Vel: 0.0, 0.0<br>
+        Grounded: false<br>
+        Invincible: false
       </div>
-      <button id="cheatTeleportGoalBtn">Zum Ziel teleportieren</button>
-      <button id="cheatNextLevelBtn">Level überspringen</button>
+      <div class="panel-row">
+        <span>Console</span><br>
+        <input type="text" id="console">
+      </div>
     </aside>
+
   </div>
 
   <script type="module" src="./js/main.js"></script>

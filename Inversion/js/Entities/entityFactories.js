@@ -1,3 +1,4 @@
+import { registerShapeDecomposer } from '../Geometry/shapeDecomposition.js';
 import {
   createRectangleShape,
   createCapsuleShape,
@@ -17,6 +18,7 @@ export const createEntity = ({
   rotationRadians = 0,
   mass = 1,
   isStatic = false,
+  isSensor = false,
   restitution = 0.2,
   friction = 0.9,
   parts = [],
@@ -33,7 +35,7 @@ export const createEntity = ({
   mass: isStatic ? Infinity : mass,
   inverseMass: isStatic || mass === 0 ? 0 : 1 / mass,
   isStatic,
-  isSensor: false,
+  isSensor,
   isGrounded: false,
   restitution,
   friction,
@@ -190,11 +192,12 @@ export const createCoinEntity = (id, x, y, value = 10) =>
     x,
     y,
     isSensor: true,
+    isStatic: true,
     parts: [
       {
         offsetX: 0,
         offsetY: 0,
-        offsetRotation: 0,
+        offsetRotation: Math.PI / 2,
         shape: createCapsuleShape(x, y, 10, 5, 0,
           {
             fillColor: '#d6c50b',
@@ -210,13 +213,15 @@ export const createCoinEntity = (id, x, y, value = 10) =>
      }
   });
 
+// Gefahrenzonen, welche dem Spieler Schaden zufügen
 export const createHazardZoneEntity = (id, x, y, width, height) =>
   createEntity({
     id,
-    entityType: 'lava',
+    entityType: 'hazardZone',
     x,
     y,
     isSensor: true,
+    isStatic: true,
     parts: [
       {
         offsetX: 0,
@@ -229,9 +234,84 @@ export const createHazardZoneEntity = (id, x, y, width, height) =>
         })
       }
     ],
-    metadata: { damage: 1 }
+    metadata: { 
+      damage: 1 
+    }
   });
 
+// Bewegliche Plattformen
+export const createMovingPlatform = (
+  id,
+  x,
+  y,
+  width,
+  height,
+  axis,
+  minPos,
+  maxPos,
+  speed = 2
+) => 
+  createEntity({
+    id,
+    entityType: 'movingPlatform',
+    x,
+    y,
+    isSensor: false,
+    isStatic: true,
+    parts: [
+      {
+        offsetX: 0,
+        offsetY: 0,
+        offsetRotation: 0,
+        shape: createRectangleShape(x, y, width, height, 0, {
+          fillColor: '#000000',
+          strokeColor: '#ffffff',
+          strokeWidth: 2
+        })
+      }
+    ],
+    metadata: {
+      axis: 'horizontal',
+      minPos,
+      maxPos,
+      speed,
+      direction,
+      deltaX,
+      deltaY
+    }
+  });
+
+// Gegner x: 24 y: 14
+export const createEnemy = (id, x, y, minX, maxX, speed = 1.5) =>
+  createEntity({
+    id,
+    entityType: 'enemy',
+    x,
+    y,
+    isStatic: false,
+    isSensor: true,
+    parts: [
+      {
+        offsetX: 0,
+        offsetY: 0,
+        offsetRotation: 0,
+        shape: createCapsuleShape(x, y, 24, 14, 0, {
+          fillColor: '#470179',
+          strokeColor: '#ff0000',
+          strokeWidth: 2
+        })
+      }
+    ],
+    metadata: {
+      isDefeated: false,
+      damage: 1,
+      minX,
+      maxX,
+      speed,
+      direction: 1,
+      points: 50
+    }
+  })
 registerEntityBlueprint('player', (id, x, y) => createPlayerEntity(id, x, y));
 registerEntityBlueprint('crate', (id, x, y, opts) =>
   createCrateEntity(id, x, y, opts.width, opts.height, opts.isStatic)

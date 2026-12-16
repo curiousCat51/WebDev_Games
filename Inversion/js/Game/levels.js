@@ -1,7 +1,9 @@
 import {
   createCrateEntity,
   createRampEntity,
-  createHexPlatformEntity
+  createHexPlatformEntity,
+  createCoinEntity,
+  createHazardZoneEntity
 } from '../entities/entityFactories.js';
 
 const createLevelBoundaries = (width, height) => [
@@ -68,5 +70,58 @@ registerLevel({
     createCrateEntity('goal-crate-1', 2580, 500, 40, 40, false),
     createCrateEntity('goal-crate-2', 2625, 500, 40, 40, false),
     createCrateEntity('goal-crate-3', 2602, 455, 40, 40, false)
+  ]
+});
+
+// Level 3: Lücken und Plattformen in der Luft
+registerLevel({
+  id: 'level-3',
+  name: '3. Traveler',
+  width: 5000,
+  height: 1200,
+  gravity: 0.65,
+  spawnPoint: { x: 200, y: 650 },
+  goalX: 2398,
+  buildEntities: () => [
+    // 1. Äußere Begrenzungen (Decke & Seitenwände – Boden bleibt offen für Abgründe!)
+    createCrateEntity('l3-ceiling', 2500, 20, 5000, 40, true),
+    createCrateEntity('l3-wall-left', 20, 600, 40, 1200, true),
+    createCrateEntity('l3-wall-right', 4980, 600, 40, 1200, true),
+
+    // 2. Start-Insel (x: 0 bis 550, Oberfläche bei y = 720)
+    createCrateEntity('l3-start-island', 275, 960, 550, 480, true),
+    createCoinEntity('l3-coin-1', 420, 670, 10),
+    createCoinEntity('l3-coin-2', 480, 670, 10),
+
+    // 3. Erste Schlucht (x: 550 bis 1350) mit Lavabecken unten & Luft-Plattformen
+    createHazardZoneEntity('l3-lava-pit-1', 950, 1160, 800, 80),
+    createHexPlatformEntity('l3-air-hex-1', 730, 660, 75, 22),
+    createCoinEntity('l3-coin-3', 730, 600, 15),
+
+    createHexPlatformEntity('l3-air-hex-2', 960, 580, 75, 22),
+    createCoinEntity('l3-coin-4', 960, 520, 15),
+
+    createHexPlatformEntity('l3-air-hex-3', 1190, 500, 75, 22),
+    createCoinEntity('l3-coin-5', 1190, 440, 15),
+
+    // 4. Mittel-Insel & Decken-Passage (x: 1350 bis 1850)
+    // Hohe Wand blockiert den Weg unten -> per Gravitationsumkehr an die Decke!
+    createCrateEntity('l3-mid-island', 1600, 850, 500, 700, true),
+    createCrateEntity('l3-mid-blocker', 1650, 360, 50, 280, true),
+    createCoinEntity('l3-coin-6', 1550, 80, 20),
+    createCoinEntity('l3-coin-7', 1650, 80, 20),
+    createCoinEntity('l3-coin-8', 1750, 80, 20),
+
+    // 5. Zweite Schlucht mit schwebenden Stufen bis zum Ziel (x: 1850 bis 2550)
+    createHazardZoneEntity('l3-lava-pit-2', 2200, 1160, 700, 80),
+    createCrateEntity('l3-float-step-1', 1980, 420, 130, 24, true),
+    createCoinEntity('l3-coin-9', 1980, 360, 15),
+
+    createRampEntity('l3-float-ramp', 2180, 500, 140, 70, 'bottom-right'),
+    createCoinEntity('l3-coin-10', 2210, 420, 25),
+
+    // 6. Ziel-Plattform bei goalX: 2398
+    createCrateEntity('l3-goal-island', 2430, 850, 220, 700, true),
+    createCrateEntity('l3-goal-marker', 2420, 460, 40, 80, true)
   ]
 });

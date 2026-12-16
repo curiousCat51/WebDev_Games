@@ -1,5 +1,5 @@
 import { createCrateEntity } from '../entities/entityFactories.js';
-import { syncEntityShapes } from '../entities/physicsSystem.js';
+import { syncEntityShapes } from '../Entities/physicsSystem.js';
 import { decomposeShapeToWorldGeometry } from '../Geometry/shapeDecomposition.js';
 
 /**
@@ -11,11 +11,13 @@ export const createDebugPanels = (session) => {
   const devStats = document.getElementById('devStats');
 
   const flags = {
+    consoleFocus: false,
     showHitboxes: false,
     slowMotion: false,
     airGravity: false,
     superJump: false,
-    zeroGravity: false
+    zeroGravity: false,
+    invincible: false
   };
 
   // Tastenkombinationen zum Ein-/Ausblenden der Panels
@@ -24,72 +26,141 @@ export const createDebugPanels = (session) => {
       event.preventDefault();
       devPanel.classList.toggle('open');
     }
-    if (event.altKey && event.code === 'KeyC') {
-      event.preventDefault();
-      cheatPanel.classList.toggle('open');
+  });
+
+  // Debug-Konsole
+  const debugConsole = document.getElementById('console');
+  let input = debugConsole.value;
+
+  debugConsole.addEventListener('focus', (e) => {
+    flags.consoleFocus = true;
+  });
+
+  debugConsole.addEventListener('blur', (e) => {
+    flags.consoleFocus = false;
+  })
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && flags.consoleFocus) {
+      input = debugConsole.value;
+      debugConsole.value = '';
+
+      var command = input.split(' ', 5);
+      const state = session.getState();
+
+      // Konsolen-Befehle
+      switch(command[0])
+      {
+        case '/create':
+        {
+          switch(command[1])
+          {
+            case 'crate':
+            {
+              if (state.player && state.status === 'PLAYING') {
+                const crate = createCrateEntity(
+                  `dev-crate-${Date.now()}`,
+                  state.player.x + 55,
+                  state.player.y - 15,
+                  42,
+                  42,
+                  false
+                );
+                syncEntityShapes(crate);
+                state.entities.push(crate);
+              }
+            } break;
+            // Default
+          }
+        } break;
+
+        case '/hBox':
+        {
+          flags.showHitboxes = !flags.showHitboxes;
+        } break;
+
+        case '/sMotion':
+        {
+          flags.slowMotion = !flags.slowMotion;
+        } break;
+
+        case '/aGravity':
+        {
+          flags.airGravity = !flags.airGravity;
+        } break;
+
+        case '/sJump':
+        {
+          flags.superJump = !flags.superJump;
+        } break;
+
+        case '/zGravity':
+        {
+          flags.zeroGravity = !flags.zeroGravity;
+        } break;
+
+        case '/tp':
+        {
+          if (command[1] === 'toGoal')
+          {
+            const state = session.getState();
+            if (state.player && state.currentLevel && state.status === 'PLAYING') {
+              state.player.x = state.currentLevel.goalX - 25;
+              state.player.velocityX = 0;
+              state.player.velocityY = 0;
+              syncEntityShapes(state.player);
+            }
+          } else if (command[1] === 'toPos')
+          {
+            const state = session.getState();
+            const newPosition = command[2]?.split(':', 2);
+            if (state.player && state.currentLevel && state.status === 'PLAYING')
+            {
+              state.player.x = parseFloat(newPosition[0]);
+              state.player.y = parseFloat(newPosition[1]);
+              state.player.velocityX = 0;
+              state.player.velocityY = 0;
+              syncEntityShapes(state.player);
+            }
+          }
+        } break;
+
+        case '/lSkip':
+        {
+          if (session.getState().status === 'PLAYING') 
+          {
+            session.nextLevel();
+          }
+        } break;
+
+        case '/sLives':
+        {
+          session.setLives(parseInt(command[1]));
+        } break;
+
+        case '/sScore':
+        {
+          session.setScore(parseInt(command[1]));
+        } break;
+
+        case '/tDamage':
+        {
+          session.damagePlayer(parseInt(command[1]));
+        } break;
+
+        case '/invincible':
+        {
+          flags.invincible = !flags.invincible;
+
+          session.getState().invulnerableTimer = flags.invincible ? Infinity : 0;
+        } break;
+
+        default:
+        {
+          console.log(`Ungültiger Befehl: ${command}`);
+        }
+      }
     }
-  });
-
-  // Dev-Tools binden
-  document.getElementById('toggleHitboxes').addEventListener('change', (e) => {
-    flags.showHitboxes = e.target.checked;
-    e.target.blur();
-  });
-
-  document.getElementById('toggleSlowMo').addEventListener('change', (e) => {
-    flags.slowMotion = e.target.checked;
-    e.target.blur();
-  });
-
-  document.getElementById('spawnCrateBtn').addEventListener('click', (e) => {
-    const state = session.getState();
-    if (state.player && state.status === 'PLAYING') {
-      const crate = createCrateEntity(
-        `dev-crate-${Date.now()}`,
-        state.player.x + 55,
-        state.player.y - 15,
-        42,
-        42,
-        false
-      );
-      syncEntityShapes(crate);
-      state.entities.push(crate);
-    }
-    e.target.blur();
-  });
-
-  // Cheats binden
-  document.getElementById('cheatAirGravity').addEventListener('change', (e) => {
-    flags.airGravity = e.target.checked;
-    e.target.blur();
-  });
-
-  document.getElementById('cheatSuperJump').addEventListener('change', (e) => {
-    flags.superJump = e.target.checked;
-    e.target.blur();
-  });
-
-  document.getElementById('cheatZeroGravity').addEventListener('change', (e) => {
-    flags.zeroGravity = e.target.checked;
-    e.target.blur();
-  });
-
-  document.getElementById('cheatTeleportGoalBtn').addEventListener('click', (e) => {
-    const state = session.getState();
-    if (state.player && state.currentLevel && state.status === 'PLAYING') {
-      state.player.x = state.currentLevel.goalX - 25;
-      state.player.velocityX = 0;
-      state.player.velocityY = 0;
-      syncEntityShapes(state.player);
-    }
-    e.target.blur();
-  });
-
-  document.getElementById('cheatNextLevelBtn').addEventListener('click', (e) => {
-    if (session.getState().status === 'PLAYING') {
-      session.nextLevel();
-    }
-    e.target.blur();
   });
 
   const updateTelemetry = (player, fps) => {
@@ -99,7 +170,8 @@ export const createDebugPanels = (session) => {
       FPS: ${Math.round(fps)}<br>
       Pos: ${Math.round(player.x)}, ${Math.round(player.y)}<br>
       Vel: ${player.velocityX.toFixed(1)}, ${player.velocityY.toFixed(1)}<br>
-      Grounded: ${player.isGrounded}
+      Grounded: ${player.isGrounded},<br>
+      Invincible: ${session.getState().invulnerableTimer === Infinity ? true : false}
     `;
   };
 

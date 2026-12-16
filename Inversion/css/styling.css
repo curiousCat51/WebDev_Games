@@ -27,7 +27,7 @@
       height: 362.4px;
     }
 
-    /* Einklappbare Seitenleisten für Dev-Tools & Cheats */
+    /* Einklappbare Seitenleisten für Dev-Tools */
     .side-panel {
       width: 0;
       opacity: 0;
@@ -59,7 +59,7 @@
       padding-bottom: 6px;
     }
 
-    #cheatPanel h3 {
+    #devPanel h3 {
       color: #ff79c6;
     }
 
@@ -176,7 +176,8 @@
 
     .button-group {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      flex-direction: column;
       justify-content: center;
       gap: 10px;
       margin-top: 14px;

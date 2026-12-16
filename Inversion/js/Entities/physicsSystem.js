@@ -18,15 +18,21 @@ export const syncEntityShapes = (entity) => {
   });
 };
 
-const resolveEntityPairCollision = (entityA, entityB, gravityDirection) => {
+const resolveEntityPairCollision = (entityA, entityB, gravityDirection, onCollision) => {
   if (entityA.isStatic && entityB.isStatic) return;
 
   for (const partA of entityA.parts) {
     for (const partB of entityB.parts) {
+
       const manifold = getShapeCollisionManifold(partA.shape, partB.shape);
       if (!manifold) continue;
 
-      onCollision(entityA, entityB);
+      if (onCollision)
+      {
+        onCollision(entityA, entityB, manifold);
+      }
+
+      if (entityA.isSensor || entityB.isSensor) continue;
 
       const { normalX, normalY, penetrationDepth } = manifold;
       const totalInverseMass = entityA.inverseMass + entityB.inverseMass;
@@ -42,6 +48,11 @@ const resolveEntityPairCollision = (entityA, entityB, gravityDirection) => {
         entityA.y -= correctionY * entityA.inverseMass;
         if (normalY * gravityDirection > 0.7) {
           entityA.isGrounded = true;
+          if (entityB.entityType === 'movingPlatform')
+          {
+            entityA.x += entityB.metadata.deltaX;
+            entityA.y += entityB.metadata.deltaY;
+          }
         }
         syncEntityShapes(entityA);
       }
@@ -51,6 +62,11 @@ const resolveEntityPairCollision = (entityA, entityB, gravityDirection) => {
         entityB.y += correctionY * entityB.inverseMass;
         if (-normalY * gravityDirection > 0.7) {
           entityB.isGrounded = true;
+          if (entityA.entityType === 'movingPlatform')
+          {
+            entityB.x += entityA.metadata.deltaX;
+            entityB.y += entityA.metadata.deltaY;
+          }
         }
         syncEntityShapes(entityB);
       }
@@ -116,12 +132,61 @@ export const updatePhysicsWorld = (entities, deltaTime, gravityY = 0.55, onColli
     for (let iter = 0; iter !== solverIterations; iter += 1) {
       for (let i = 0; i !== entities.length; i += 1) {
         for (let j = i + 1; j !== entities.length; j += 1) {
-          resolveEntityPairCollision(entities[i], entities[j], gravityDirection);
+          resolveEntityPairCollision(entities[i], entities[j], gravityDirection, onCollision);
         }
       }
     }
   }
 };
+
+// Updated die Pendelbewegungen von Gegnern und beweglichen Plattformen
+export const updateEntityBehaviours = (entities, deltaTime) => {
+  entities.forEach((entity) => {
+    if (entity.entityType === 'enemy' || entity.entityType === 'movingPlatform')
+    {
+      const prevX = entity.x;
+      const prevY = entity.y;
+
+      if (entity.metadata.axis === 'horizontal')
+      {
+        entity.metadata.deltaY = 0;
+        entity.x += entity.metadata.speed * entity.metadata.direction * deltaTime;
+
+        if (entity.x > entity.metadata.maxPos)
+        {
+          entity.x = entity.metadata.maxPos;
+          entity.metadata.direction *= -1;
+        } else if (entity.x < entity.metadata.minPos)
+        {
+          entity.x = entity.metadata.minPos;
+          entity.metadata.direction *= -1;
+        }
+
+        entity.metadata.deltaX = entity.x - prevX;
+
+      } else
+      {
+        entity.metadata.delteX = 0;
+        entity.y += entity.metadata.speed * entity.metadata.direction * deltaTime;
+
+        if (entity.y > entity.metadata.maxPos)
+        {
+          entity.y = entity.metadata.maxPos;
+          entity.metadata.direction *= -1;
+        } else if (entity.y < entity.metadata.minPos)
+        {
+          entity.y = entity.metadata.minPos;
+          entity.metadata.direction *= -1;
+        }
+
+        entity.metadata.deltaY = entity.y - prevY;
+
+      }
+    }
+    
+    syncEntityShapes(entity);
+  });
+}
 
 /**
  * Zeichnet alle Teilformen aller Entities auf den Canvas.
@@ -131,7 +196,3 @@ export const renderAllEntities = (canvasContext, entities) => {
     entity.parts.forEach((part) => renderShapeOnCanvas(canvasContext, part.shape));
   });
 };
-
-const onCollision = (entityA, entityB)  => {
-  if (entityA.isSensor || entityB.isSensor) return true;
-}

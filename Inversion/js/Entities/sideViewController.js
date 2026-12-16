@@ -20,15 +20,16 @@ export const createSideViewController = (moveAcceleration = 0.85, jumpStrength =
     deltaTime = 1,
     gravityDirection = 1,
     jumpMultiplier = 1,
-    isFlying = false
+    isFlying = false,
+    focus
   ) => {
     const safeDelta = Number.isFinite(deltaTime) ? deltaTime : 1;
 
     // Horizontale Bewegung
-    if (pressedKeys.has('KeyA') || pressedKeys.has('ArrowLeft')) {
+    if (pressedKeys.has('ArrowLeft')) {
       playerEntity.velocityX = (playerEntity.velocityX || 0) - moveAcceleration * safeDelta;
       setPlayerFacingDirection(playerEntity, -1);
-    } else if (pressedKeys.has('KeyD') || pressedKeys.has('ArrowRight')) {
+    } else if (pressedKeys.has('ArrowRight')) {
       playerEntity.velocityX = (playerEntity.velocityX || 0) + moveAcceleration * safeDelta;
       setPlayerFacingDirection(playerEntity, 1);
     }
@@ -41,17 +42,17 @@ export const createSideViewController = (moveAcceleration = 0.85, jumpStrength =
 
     // Modus A: Schwerelos / Fly-Modus (4-Wege-Bewegung in der Luft)
     if (isFlying) {
-      if (pressedKeys.has('KeyW') || pressedKeys.has('ArrowUp') || pressedKeys.has('Space')) {
+      if (pressedKeys.has('ArrowUp') || (pressedKeys.has('Space') && !focus)) {
         playerEntity.velocityY = (playerEntity.velocityY || 0) - moveAcceleration * safeDelta;
       }
-      if (pressedKeys.has('KeyS') || pressedKeys.has('ArrowDown')) {
+      if (pressedKeys.has('ArrowDown')) {
         playerEntity.velocityY = (playerEntity.velocityY || 0) + moveAcceleration * safeDelta;
       }
       return;
     }
 
     // Modus B: Regulärer Sprung entgegen der Schwerkraftrichtung
-    const jumpPressed = pressedKeys.has('KeyW') || pressedKeys.has('ArrowUp') || pressedKeys.has('Space');
+    const jumpPressed = pressedKeys.has('ArrowUp') || (pressedKeys.has('Space') && !focus);
     if (jumpPressed && playerEntity.isGrounded) {
       playerEntity.velocityY = -jumpStrength * jumpMultiplier * gravityDirection;
       playerEntity.isGrounded = false;
