@@ -1,5 +1,6 @@
 import { getShapeCollisionManifold } from '../Geometry/shapeCollision.js';
 import { renderShapeOnCanvas } from '../Geometry/shapeRenderer.js';
+import { createProjectileEntity } from '../entities/entityFactories.js';
 
 /**
  * Aktualisiert die Welt-Position und Rotation aller Teilformen eines Entities.
@@ -18,7 +19,7 @@ export const syncEntityShapes = (entity) => {
   });
 };
 
-const resolveEntityPairCollision = (entityA, entityB, gravityDirection, onCollision) => {
+const resolveEntityPairCollision = (entityA, entityB, gravityDirection, onCollision, isFirstPass) => {
   if (entityA.isStatic && entityB.isStatic) return;
 
   for (const partA of entityA.parts) {
@@ -46,14 +47,27 @@ const resolveEntityPairCollision = (entityA, entityB, gravityDirection, onCollis
       if (!entityA.isStatic) {
         entityA.x -= correctionX * entityA.inverseMass;
         entityA.y -= correctionY * entityA.inverseMass;
-        if (normalY * gravityDirection > 0.7) {
+
+        if (normalY * gravityDirection > 0.7) 
+        {
+
           entityA.isGrounded = true;
-          if (entityB.entityType === 'movingPlatform')
+
+          if (entityB.entityType === 'movingPlatform' && isFirstPass)
           {
-            entityA.x += entityB.metadata.deltaX;
-            entityA.y += entityB.metadata.deltaY;
+            entityB.metadata.rider = entityA;
           }
+
+          if (entityB.entityType === 'projectile')
+          {
+            if (!entityA.isSensor && !entityA.entityType === 'player')
+            {
+              entityB.metadata.isDestroyed = true;
+            }
+          }
+
         }
+        syncEntityShapes(entityB);
         syncEntityShapes(entityA);
       }
 
@@ -62,12 +76,21 @@ const resolveEntityPairCollision = (entityA, entityB, gravityDirection, onCollis
         entityB.y += correctionY * entityB.inverseMass;
         if (-normalY * gravityDirection > 0.7) {
           entityB.isGrounded = true;
-          if (entityA.entityType === 'movingPlatform')
+          if (entityA.entityType === 'movingPlatform' && isFirstPass)
           {
-            entityB.x += entityA.metadata.deltaX;
-            entityB.y += entityA.metadata.deltaY;
+            entityA.metadata.rider = entityB;
+          }
+
+          if (entityA.entityType === 'projectile')
+          {
+            if (!entityB.isSensor && !entityB.entityType === 'player')
+            {
+              entityA.metadata.isDestroyed = true;
+            }
           }
         }
+
+        syncEntityShapes(entityA);
         syncEntityShapes(entityB);
       }
 
@@ -132,7 +155,8 @@ export const updatePhysicsWorld = (entities, deltaTime, gravityY = 0.55, onColli
     for (let iter = 0; iter !== solverIterations; iter += 1) {
       for (let i = 0; i !== entities.length; i += 1) {
         for (let j = i + 1; j !== entities.length; j += 1) {
-          resolveEntityPairCollision(entities[i], entities[j], gravityDirection, onCollision);
+          const isFirstPass = step === 0 && iter === 0;
+          resolveEntityPairCollision(entities[i], entities[j], gravityDirection, onCollision, isFirstPass);
         }
       }
     }
@@ -141,52 +165,92 @@ export const updatePhysicsWorld = (entities, deltaTime, gravityY = 0.55, onColli
 
 // Updated die Pendelbewegungen von Gegnern und beweglichen Plattformen
 export const updateEntityBehaviours = (entities, deltaTime) => {
+  let newlySpawned = [];
   entities.forEach((entity) => {
-    if (entity.entityType === 'enemy' || entity.entityType === 'movingPlatform')
+    if (entity.entityType !== 'enemy' && entity.entityType !== 'movingPlatform') {
+      return;
+    }
+
+    const prevX = entity.x;
+    const prevY = entity.y;
+
+    if (entity.metadata.axis === 'horizontal') {
+      entity.metadata.deltaY = 0;
+      entity.x += entity.metadata.speed * entity.metadata.direction * deltaTime;
+
+      if (entity.x > entity.metadata.maxPos) {
+        entity.x = entity.metadata.maxPos;
+        entity.metadata.direction *= -1;
+      }  else if (entity.x < entity.metadata.minPos) {
+        entity.x = entity.metadata.minPos;
+        entity.metadata.direction *= -1;
+      }
+
+      entity.metadata.deltaX = entity.x - prevX;
+
+    }
+
+    if (entity.metadata.axis === 'vertical')
     {
-      const prevX = entity.x;
-      const prevY = entity.y;
+      entity.metadata.deltaX = 0;
+      entity.y += entity.metadata.speed * entity.metadata.direction * deltaTime;
 
-      if (entity.metadata.axis === 'horizontal')
+      if (entity.y > entity.metadata.maxPos)
       {
-        entity.metadata.deltaY = 0;
-        entity.x += entity.metadata.speed * entity.metadata.direction * deltaTime;
 
-        if (entity.x > entity.metadata.maxPos)
-        {
-          entity.x = entity.metadata.maxPos;
-          entity.metadata.direction *= -1;
-        } else if (entity.x < entity.metadata.minPos)
-        {
-          entity.x = entity.metadata.minPos;
-          entity.metadata.direction *= -1;
-        }
+        entity.y = entity.metadata.maxPos;
+        entity.metadata.direction *= -1;
 
-        entity.metadata.deltaX = entity.x - prevX;
-
-      } else
+      } else if (entity.y < entity.metadata.minPos) 
       {
-        entity.metadata.delteX = 0;
-        entity.y += entity.metadata.speed * entity.metadata.direction * deltaTime;
 
-        if (entity.y > entity.metadata.maxPos)
-        {
-          entity.y = entity.metadata.maxPos;
-          entity.metadata.direction *= -1;
-        } else if (entity.y < entity.metadata.minPos)
-        {
-          entity.y = entity.metadata.minPos;
-          entity.metadata.direction *= -1;
-        }
-
-        entity.metadata.deltaY = entity.y - prevY;
+        entity.y = entity.metadata.minPos;
+        entity.metadata.direction *= -1;
 
       }
+
+      entity.metadata.deltaY = entity.y - prevY;
     }
-    
+
+    if (entity.entityType === 'movingPlatform' && entity.metadata.rider)
+    {
+      const rider = entity.metadata.rider;
+      rider.x += entity.metadata.deltaX;
+      rider.y += entity.metadata.deltaY;
+    }
+
+    if (entity.entityType === 'shooterEnemy')
+    {
+      console.log(`CooldownTimer: ${entity.cooldownTimer}`);
+      entity.cooldownTimer -= deltaTime;
+
+      if (entity.cooldownTimer <= 0)
+      {
+        entity.cooldownTimer = entity.fireInterval;
+        const newProjectile = createProjectileEntity(`projectile-${Date.now()}`, entity.x + entity.parts[1].offsetX * 2, entity.y, 4);
+        newProjectile.speed = entity.metadata.projectileSpeed * entity.metadata.facingDirection;
+        newlySpawned.push(newProjectile);
+      }
+    }
+
+    if (entity.entityType === 'projectile')
+    {
+      entity.x += entity.velocityX * entity.speed * deltaTime
+      entity.metadata.lifeTime -= deltaTime;
+      
+      if (entity.metadata.lifeTime <= 0)
+      {
+        entity.metadata.isDestroyed = true;
+      }
+    }
+
     syncEntityShapes(entity);
+    entity.metadata.rider = null;
+    entities.push(newlySpawned);
+    
   });
-}
+};
+
 
 /**
  * Zeichnet alle Teilformen aller Entities auf den Canvas.

@@ -10,12 +10,21 @@ export const createGameSession = (onStateChange) => {
     status: 'MENU', // 'MENU' | 'PLAYING' | 'PAUSED' | 'COMPLETED' | 'GAME_OVER'
     currentLevelIndex: 0,
     currentLevel: null,
+    currentGoal: { x: 0, y: 0 },
     player: null,
     entities: [],
     gravityDirection: 1,
     playerLives: 3,
     score: 0,
-    invulnerableTimer: 0
+    invulnerableTimer: 0,
+    activeSpawnPoint: null,
+    collectedKeys: [],
+    nextLifeScoreTreshold: 100,
+    hiddenScore: 0,
+    activePowerUps: {
+      superJump: 0,
+      shield: 0
+    }
   };
 
   const notifySubscribers = () => {
@@ -31,12 +40,17 @@ export const createGameSession = (onStateChange) => {
 
     state.currentLevelIndex = levelIndex;
     state.currentLevel = level;
+    state.currentGoal.x = level.goalPoint.x;
+    state.currentGoal.y = level.goalPoint.y;
     state.gravityDirection = 1;
     state.playerLives = playerLives;
     state.score = score;
     state.invulnerableTimer = invulnerableTimer;
+    state.activeSpawnPoint = { ...level.spawnPoint };
+    state.collectedKeys = [];
     state.player = createPlayerEntity('player', level.spawnPoint.x, level.spawnPoint.y);
     state.entities = [state.player, ...level.buildEntities()];
+    // console.table(state.entities);
     state.entities.forEach(syncEntityShapes);
     state.status = 'PLAYING';
     notifySubscribers();
@@ -48,7 +62,7 @@ export const createGameSession = (onStateChange) => {
   const nextLevel = () => {
     const levels = getRegisteredLevels();
     const nextIndex = (state.currentLevelIndex + 1) % levels.length;
-    loadLevel(nextIndex);
+    loadLevel(nextIndex, state.playerLives, state.score, state.invulnerableTimer);
   };
 
   const togglePause = () => {
@@ -88,18 +102,50 @@ export const createGameSession = (onStateChange) => {
   };
 
   const addScore = (points) => {
+    const maxLives = 5;
+
     state.score += points;
+    state.hiddenScore += points;
+
+    while (state.hiddenScore >= state.nextLifeScoreTreshold && state.playerLives < maxLives)
+    {
+      state.nextLifeScoreTreshold += 100;
+      addLives(1);
+      state.hiddenScore -= 100;
+    }
+
     notifySubscribers();
   }
   
   const setScore = (points) => {
+    const maxLives = 5;
     state.score = points;
+    state.hiddenScore = points;
+
+    while (state.hiddenScore >= state.nextLifeScoreTreshold && state.playerLives < maxLives)
+    {
+      state.nextLifeScoreTreshold += 100;
+      addLives(1);
+      state.hiddenScore -= 100;
+    }
+
+    notifySubscribers();
+  }
+
+  const setCheckpoint = (position) => {
+    state.activeSpawnPoint = { ...position };
+    notifySubscribers();
+  }
+
+  const completeLevel = () => {
+    state.status = 'COMPLETED';
     notifySubscribers();
   }
 
   const damagePlayer = (damage = 1) => {
+
     if (state.invulnerableTimer === Infinity) return;
-    if (state.invulnerableTimer > 0) return;
+    if (state.invulnerableTimer > 0 || hasPowerUp('shield')) return;
 
     state.playerLives -= damage;
     state.invulnerableTimer = 90;
@@ -123,12 +169,31 @@ export const createGameSession = (onStateChange) => {
     notifySubscribers();
   }
 
+  const hasPowerUp = (powerUpType) => (state.activePowerUps[powerUpType] || 0) > 0;
+
   const updateSessionTimers = (deltaTime) => {
-    if (state.invulnerableTimer === Infinity)
-    {
-      return;
-    }
     state.invulnerableTimer = Math.max(0, state.invulnerableTimer - deltaTime);
+
+    Object.keys(state.activePowerUps).forEach((type) => {
+      if (state.activePowerUps[type] > 0) {
+        state.activePowerUps[type] = Math.max(0, state.activePowerUps[type] - deltaTime);
+      }
+    });
+  }
+
+  const collectKey = (keyId) => {
+    state.collectedKeys.push(keyId);
+    notifySubscribers();
+  }
+
+  const hasKey = (keyId) => {
+    if (state.collectedKeys.includes(keyId)) return true;
+  }
+
+  const activatePowerUp = (powerUpType, durationFrames = 600) => {
+    const currentRemaining = state.activePowerUps[powerUpType] || 0;
+    state.activePowerUps[powerUpType] = Math.max(currentRemaining, durationFrames);
+    notifySubscribers();
   }
 
   return {
@@ -145,9 +210,15 @@ export const createGameSession = (onStateChange) => {
     checkLevelCompletion,
     addScore,
     setScore,
+    setCheckpoint,
+    completeLevel,
     addLives,
     setLives,
     damagePlayer,
-    updateSessionTimers
+    hasPowerUp,
+    updateSessionTimers,
+    collectKey,
+    hasKey,
+    activatePowerUp
   };
 };

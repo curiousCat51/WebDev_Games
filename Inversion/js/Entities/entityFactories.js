@@ -240,7 +240,7 @@ export const createHazardZoneEntity = (id, x, y, width, height) =>
   });
 
 // Bewegliche Plattformen
-export const createMovingPlatform = (
+export const createMovingPlatformEntity = (
   id,
   x,
   y,
@@ -271,25 +271,25 @@ export const createMovingPlatform = (
       }
     ],
     metadata: {
-      axis: 'horizontal',
+      axis,
       minPos,
       maxPos,
       speed,
-      direction,
-      deltaX,
-      deltaY
+      direction: 1, // 1 = vorwärts (rechts/unten), -1 = rückwärts (links/oben)
+      deltaX: 0,
+      deltaY: 0
     }
   });
 
-// Gegner x: 24 y: 14
-export const createEnemy = (id, x, y, minX, maxX, speed = 1.5) =>
+// Gegner
+export const createEnemyEntity = (id, x, y, axis, minPos, maxPos, speed = 1.5) =>
   createEntity({
     id,
     entityType: 'enemy',
     x,
     y,
     isStatic: false,
-    isSensor: true,
+    isSensor: false,
     parts: [
       {
         offsetX: 0,
@@ -305,13 +305,396 @@ export const createEnemy = (id, x, y, minX, maxX, speed = 1.5) =>
     metadata: {
       isDefeated: false,
       damage: 1,
-      minX,
-      maxX,
+      axis,
+      minPos,
+      maxPos,
       speed,
       direction: 1,
       points: 50
     }
-  })
+  });
+
+export const createGoalFlagEntity = (id, x, y) =>
+  createEntity({
+    id,
+    entityType: 'goalFlag',
+    x,
+    y,
+    isSensor: true,
+    isStatic: true,
+    parts: [
+      {
+        offsetX: 0,
+        offsetY: 0,
+        offsetRotation: 0,
+        shape: createRectangleShape(x, y, 6, 110, 0, {
+          fillColor: '#6c6c6c',
+          strokeColor: '#5a5a5a',
+          strokeWidth: 1
+        })
+      },
+      {
+        offsetX: 20,
+        offsetY: -38,
+        offsetRotation: 0,
+        shape: createTriangleShape(x, y, { x: -17, y: -12 }, { x: 17, y: 0 }, { x: -17, y: 12 }, 0, {
+          fillColor: 'rgb(0, 160, 29)',
+          strokeColor: 'rgb(5, 62, 2)',
+          strokeWidth: 1
+        })
+      },
+      {
+        offsetX: 0,
+        offsetY: -58,
+        offsetRotation: 0,
+        shape: createCapsuleShape(x, y, 1, 1.5, 0, {
+          fillColor: 'rgb(255, 239, 15)',
+          strokeColor: 'rgb(139, 154, 0)',
+          strokeWidth: 0.5
+        })
+      }
+    ]
+  });
+
+  /*
+  Erstellt einen Checkpoint in Form eines Flaggenmasts
+  */
+export const createCheckpointEntity = (id, x, y) =>
+  createEntity({
+    id,
+    entityType: 'checkpoint',
+    x,
+    y,
+    isStatic: true,
+    isSensor: true,
+    parts: [
+      {
+        offsetX: 0,
+        offsetY: 0,
+        offsetRotation: 0,
+        shape: createRectangleShape(x, y, 5, 60, 0, {
+          fillColor: '#6c6c6c',
+          strokeColor: '#5a5a5a',
+          strokeWidth: 1
+        })
+      },
+      {
+        offsetX: 14,
+        offsetY: -18,
+        offsetRotation: 0,
+        shape: createTriangleShape(x, y, { x: -17, y: -12 }, { x: 17, y: 0 }, { x: -17, y: 12}, 0, {
+          fillColor: '#e74c3c',
+          strokeColor: '#8b342a',
+          strokeWidth: 0.5
+        })
+      }
+    ],
+    metadata: {
+      isActivated: false
+    }
+  });
+
+/*
+  Erstellt einen Schlüssel-Entity
+*/
+export const createKeyEntity = (id, x, y, keyId, color = '#f1c40f') =>
+  createEntity({
+    id,
+    entityType: 'key',
+    x,
+    y,
+    isStatic: true,
+    isSensor: true,
+    parts: [
+      {
+        offsetX: -8,
+        offsetY: 0,
+        offsetRotation: Math.Pi / 2,
+        shape: createCapsuleShape(x, y, 4, 6, Math.PI / 2, {
+          fillColor: color,
+          strokeColor: '#2c3e50',
+          strokeWidth: 1.5
+        })
+      },
+      {
+        offsetX: 3,
+        offsetY: 0,
+        offsetRotation: 0,
+        shape: createRectangleShape(x, y, 14, 3.5, 0, {
+          fillColor: color,
+          strokeColor: '#2c3e50',
+          strokeWidth: 1.5
+        })
+      },
+      {
+        offsetX: 7,
+        offsetY: 3.5,
+        offsetRotation: 0,
+        shape: createRectangleShape(x, y, 5, 4, 0, {
+          fillColor: color,
+          strokeColor: '#2c3e50',
+          strokeWidth: 1.5
+        })
+      }
+    ],
+    metadata: {
+      keyId,
+      isCollected: false
+    }
+  });
+
+/*
+  Erstellt eine Tür-Entity
+*/
+export const createLockedDoorEntity = (id, x, y, width, height, requiredKeyId, color = '#f1c40f') =>
+  createEntity({
+    id,
+    entityType: 'lockedDoor',
+    x,
+    y,
+    isStatic: true,
+    isSensor: false,
+    parts: [
+      {
+        offsetX: 0,
+        offsetY: 0,
+        offsetRotation: 0,
+        shape: createRectangleShape(x, y, width, height, 0, {
+          fillColor: color,
+          strokeColor: '#2c3e50',
+          strokeWidth: 2.5
+        })
+      },
+      {
+        offsetX: 0,
+        offsetY: -3,
+        offsetRotation: 0,
+        shape: createCapsuleShape(x, y, 0.5, 4, 0, {
+          fillColor: '#1e1e2e',
+          strokeColor: '#1e1e2e',
+          strokeWidth: 0
+        })
+      },
+      {
+        offsetX: 0,
+        offsetY: 4,
+        offsetRotation: 0,
+        shape: createTriangleShape(
+          x,
+          y,
+          { x: 0, y: -5 },
+          { x: 4.5, y: 5 },
+          { x: -4.5, y: 5 },
+          0,
+          { fillColor: '#1e1e2e', strokeColor: '#1e1e2e', strokeWidth: 0 }
+        )
+      }
+    ],
+    metadata: {
+      isOpen: false,
+      requiredKeyId
+    }
+  });
+
+/**
+ * Power-Jump Power-Up
+ */
+export const createPowerJumpPowerUpEntity = (id, x, y, duration = 600) =>
+  createEntity({
+    id,
+    entityType: 'powerUp',
+    x,
+    y,
+    isStatic: true,
+    isSensor: true,
+    parts: [
+      {
+        offsetX: 0,
+        offsetY: -9,
+        offsetRotation: 0,
+        shape: createTriangleShape(
+          x,
+          y,
+          { x: 0, y: -6 },
+          { x: 8, y: 4 },
+          { x: -8, y: 4 },
+          0,
+          { fillColor: '#2ecc71', strokeColor: '#1e8449', strokeWidth: 1.5 }
+        )
+      },
+      {
+        offsetX: 0,
+        offsetY: -3,
+        offsetRotation: 0,
+        shape: createRectangleShape(x, y, 5, 5, 0, {
+          fillColor: '#2ecc71',
+          strokeColor: '#1e8449',
+          strokeWidth: 1.5
+        })
+      },
+      {
+        offsetX: 0,
+        offsetY: 5,
+        offsetRotation: 0,
+        shape: createTriangleShape(
+          x,
+          y,
+          { x: 0, y: -6 },
+          { x: 8, y: 4 },
+          { x: -8, y: 4 },
+          0,
+          { fillColor: '#27ae60', strokeColor: '#1e8449', strokeWidth: 1.5 }
+        )
+      },
+      {
+        offsetX: 0,
+        offsetY: 11,
+        offsetRotation: 0,
+        shape: createRectangleShape(x, y, 5, 5, 0, {
+          fillColor: '#27ae60',
+          strokeColor: '#1e8449',
+          strokeWidth: 1.5
+        })
+      }
+    ],
+    metadata: {
+      powerUpType: 'superJump',
+      duration,
+      isCollected: false
+    }
+  });
+
+/**
+ * Schild Power-Up
+ */
+export const createShieldPowerUpEntity = (id, x, y, duration = 480) =>
+  createEntity({
+    id,
+    entityType: 'powerUp',
+    x,
+    y,
+    isStatic: true,
+    isSensor: true,
+    parts: [
+      {
+        offsetX: 0,
+        offsetY: 0,
+        offsetRotation: 0,
+        shape: createPolygonShape(
+          x,
+          y,
+          [
+            { x: -11, y: -12 },
+            { x: 11, y: -12 },
+            { x: 11, y: 1 },
+            { x: 0, y: 14 },
+            { x: -11, y: 1 }
+          ],
+          0,
+          { fillColor: '#3498db', strokeColor: '#1b4f72', strokeWidth: 2 }
+        )
+      },
+      {
+        offsetX: 0,
+        offsetY: -1,
+        offsetRotation: 0,
+        shape: createTriangleShape(
+          x,
+          y,
+          { x: -5, y: -5 },
+          { x: 5, y: -5 },
+          { x: 0, y: 6 },
+          0,
+          { fillColor: '#85c1e9', strokeColor: 'none', strokeWidth: 0 }
+        )
+      }
+    ],
+    metadata: {
+      powerUpType: 'shield',
+      duration,
+      isCollected: false
+    }
+  });
+
+// Gegner > Schießt mit Projektilen
+export const createShooterEnemyEntity = (id, x, y, facingDirection = -1, fireInterval = 120, projectileSpeed = 5.5) =>
+  createEntity({
+    id,
+    entityType: 'shooterEnemy',
+    x,
+    y,
+    isStatic: true,
+    isSensor: true,
+    parts: [
+      {
+        offsetX: 0,
+        offsetY: 0,
+        offsetRotation: 0,
+        shape: createPolygonShape(
+          x,
+          y,
+          [
+            { x: -30, y: -20 },
+            { x: 0, y: -45 },
+            { x: 30, y: -20 },
+            { x: 20, y: 14 },
+            { x: 0, y: 6 },
+            { x: -20, y: 14 }
+          ],
+          0,
+          { fillColor: '#313131', strokeColor: '#31313131', strokeWidth: 0.5 }
+        )
+      },
+      {
+        offsetX: 20 * facingDirection,
+        offsetY: -15,
+        offsetRotation: 0,
+        shape: createRectangleShape(x + 20 * facingDirection, y - 15, 40, 5, 0, {
+          fillColor: '#9c9c9c',
+          strokeColor: '#727272',
+          strokeWidth: 0.5
+        })
+      }
+    ],
+    metadata: {
+      fireInterval,
+      cooldownTimer: { ...fireInterval},
+      projectileSpeed,
+      points: 75,
+      isDefeated: false
+    }
+  });
+
+// Projektile
+export const createProjectileEntity = (id, x, y, lifeTime = 4) =>
+  createEntity({
+    id,
+    entityType: 'projectile',
+    x,
+    y,
+    isStatic: true,
+    isSensor: true,
+    parts: [
+      {
+        offsetX: 0,
+        offsetY: 0,
+        offsetRotation: 0,
+        shape: createCapsuleShape(x, y, 0, 3, 0, {
+          fillColor: 'rgb(255, 98, 0)',
+          strokeColor: '#ff0000',
+          strokeWidth: 1
+        })
+      }
+    ],
+    metadata: {
+      velocityX: 1,
+      speed,
+      lifeTime,
+      isDestroyed: false
+    }
+  });
+
+
 registerEntityBlueprint('player', (id, x, y) => createPlayerEntity(id, x, y));
 registerEntityBlueprint('crate', (id, x, y, opts) =>
   createCrateEntity(id, x, y, opts.width, opts.height, opts.isStatic)

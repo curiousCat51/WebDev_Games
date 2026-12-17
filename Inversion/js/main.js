@@ -1,10 +1,18 @@
-import { updatePhysicsWorld, renderAllEntities, syncEntityShapes } from './Entities/physicsSystem.js';
+import { updatePhysicsWorld, renderAllEntities, syncEntityShapes, updateEntityBehaviours } from './Entities/physicsSystem.js';
 import { createSideViewController } from './entities/sideViewController.js';
 import { createGameSession } from './Game/gameSession.js';
 import { createDebugPanels } from './Game/debugPanels.js';
 
 const canvas = document.getElementById('geometryCanvas');
 const canvasContext = canvas.getContext('2d');
+
+/**
+ * ToDo:
+ * - Projektil-Spawn/ Kollision vervollständigen
+ * - Level-Überarbeitung & Kampagnen-Fortschritt
+ * - Bilder/ Sprites ansttat Formen
+ * - Animation & Blickverfolgung
+ */
 
 // UI-Overlays & Buttons
 const menuOverlay = document.getElementById('menuOverlay');
@@ -87,11 +95,14 @@ const updateCamera = (player, level) => {
 // 3. Haupt-Spielschleife
 let previousTimestamp = 0;
 
-const handleEntityCollision = (entityA, entityB) => {
+const handleEntityCollision = (entityA, entityB, manifold) => 
+{
+
   const isPlayerA = entityA.entityType === 'player';
   const isPlayerB = entityB.entityType === 'player';
   if (!isPlayerA && !isPlayerB) return;
 
+  const currentState = session.getState();
   const otherEntity = isPlayerA ? entityB : entityA;
 
   // Münze einsammeln
@@ -101,24 +112,87 @@ const handleEntityCollision = (entityA, entityB) => {
     session.addScore(otherEntity.metadata.value || 10);
   }
 
+  // Schlüssel einsammeln
+  if (otherEntity.entityType === 'key' && !otherEntity.metadata.isCollected)
+  {
+    otherEntity.metadata.isCollected = true;
+    session.collectKey(otherEntity.metadata.keyId);
+  }
+
+  // Power-Up einsammeln
+  if (otherEntity.entityType === 'powerUp' && !otherEntity.metadata.isCollected)
+  {
+    otherEntity.metadata.isCollected = true;
+    session.activatePowerUp(otherEntity.metadata.powerUpType);
+  }
+
+  // Geschlossene Türen aufschließen
+  if (otherEntity.entityType === 'lockedDoor' && !otherEntity.metadata.isOpen)
+  {
+    if (session.hasKey(otherEntity.metadata.requiredKeyId))
+    {
+      otherEntity.metadata.isOpen = true;
+    }
+  }
+
+  // Gegner berührungen
+  if ((otherEntity.entityType === 'enemy' || otherEntity.entityType === 'shooterEnemy') && !otherEntity.metadata?.isDefeated)
+  {
+    const normalToEnemyY = isPlayerA ? manifold.normalY : -manifold.normalY;
+
+    if (normalToEnemyY * currentState.gravityDirection > 0.55)
+    {
+      otherEntity.metadata.isDefeated = true;
+      session.addScore(otherEntity.metadata.points || 50);
+      currentState.player.velocityY = -8.5 * currentState.gravityDirection;
+    } else
+    {
+      session.damagePlayer(otherEntity.metadata.damage || 1);
+    }
+  }
+
+  // Projektil berührung
+  if (otherEntity.entityType === 'projectile' && !otherEntity.metadata.isDestroyed)
+  {
+    otherEntity.metadata.isDestroyed = true;
+    session.damagePlayer(1);
+  }
+
   // Schadenszone (Lava) berührt
   if (otherEntity.entityType === 'hazardZone')
   {
     const livesBefore = session.getState().playerLives;
     session.damagePlayer(otherEntity.metadata?.damage || 1);
 
-    // Wenn der Spieler noch lebt, an den Level-Startpunkt zurücksetzen
-    const currentState = session.getState();
+    // Wenn der Spieler noch lebt, an den Respawnpunkt zurücksetzen
     if (currentState.status === 'PLAYING' && currentState.playerLives < livesBefore)
     {
-      currentState.player.x = currentState.currentLevel.spawnPoint.x;
-      currentState.player.y = currentState.currentLevel.spawnPoint.y;
+      currentState.player.x = currentState.activeSpawnPoint.x;
+      currentState.player.y = currentState.activeSpawnPoint.y;
       currentState.player.velocityX = 0;
       currentState.player.velocityY = 0;
 
       currentState.gravityDirection = 1;
       syncEntityShapes(currentState.player);
     }
+  }
+
+  // Checkpoint erobert
+  if (otherEntity.entityType === 'checkpoint')
+  {
+    if (!otherEntity.metadata.isActive)
+    {
+      otherEntity.metadata.isActive = !otherEntity.metadata.isActive;
+      session.setCheckpoint({ x: otherEntity.x, y: otherEntity.y });
+      otherEntity.parts[1].shape.fillColor = '#2ecc71';
+      otherEntity.parts[1].shape.strokeColor = '#1c7541';
+    }
+  }
+
+  // Zielflagge erobert
+  if (otherEntity.entityType === 'goalFlag')
+  {
+    session.completeLevel();
   }
 };
 
@@ -139,18 +213,20 @@ const gameLoop = (timestamp) => {
   const { player, currentLevel, entities, gravityDirection } = state;
 
   // Spieler-Eingaben & Physik aktualisieren
-  const jumpMultiplier = debug.flags.superJump ? 1.45 : 1;
+  const jumpMultiplier = debug.flags.superJump || session.hasPowerUp('superJump') ? 1.45 : 1;
   const isFlying = debug.flags.zeroGravity;
 
   controller.updatePlayerFromInput(player, deltaTime, gravityDirection, jumpMultiplier, isFlying, debug.flags.consoleFocus);
 
   session.updateSessionTimers(deltaTime);
 
+  updateEntityBehaviours(entities, deltaTime);
+
   const effectiveGravity = isFlying ? 0 : currentLevel.gravity * gravityDirection;
   updatePhysicsWorld(entities, deltaTime, effectiveGravity, handleEntityCollision);
 
-  // Eingesammelte Münzen aus dem aktiven Level entfernen
-  state.entities = state.entities.filter((entity) => !entity.metadata?.isCollected);
+  // Eingesammelte Münzen, Schlüssel, offene Türen & besiegte Gegner aus dem aktiven Level entfernen
+  state.entities = state.entities.filter((entity) => !entity.metadata?.isCollected && !entity.metadata.isDefeated && !entity.metadata?.isOpen && !entity.metadata?.isDestroyed);
 
   session.checkLevelCompletion();
   updateCamera(player, currentLevel);
@@ -164,6 +240,17 @@ const gameLoop = (timestamp) => {
   {
     const isBlinking = state.invulnerableTimer > 0 && Math.floor(state.invulnerableTimer / 6) % 2 === 0;
     playerBodyShape.fillColor = isBlinking ? '#e74c3c' : '#3498db';
+    const hasShield = session.hasPowerUp('shield');
+    playerBodyShape.strokeColor = hasShield ? '#00e5ff' : '#1d6fa5';
+  }
+
+  const playerVisorShape = player.parts[1]?.shape;
+
+  if (playerVisorShape)
+  {
+    const hasSuperJump = session.hasPowerUp('superJump');
+
+    playerVisorShape.fillColor = hasSuperJump ? '#2ecc71' : '#ecf0f1';
   }
 
   canvasContext.save();
@@ -189,6 +276,11 @@ const gameLoop = (timestamp) => {
     `Score: ${ session.getState().score }`,
     12,
     46
+  );
+  canvasContext.fillText(
+    `Keys: ${ session.getState().collectedKeys.length}`,
+    12,
+    58
   );
 
   debug.updateTelemetry(player, currentFps);

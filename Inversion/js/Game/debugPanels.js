@@ -105,7 +105,8 @@ export const createDebugPanels = (session) => {
           {
             const state = session.getState();
             if (state.player && state.currentLevel && state.status === 'PLAYING') {
-              state.player.x = state.currentLevel.goalX - 25;
+              state.player.x = state.currentLevel.goalPoint.x - 25;
+              state.player.y = state.currentLevel.goalPoint.y;
               state.player.velocityX = 0;
               state.player.velocityY = 0;
               syncEntityShapes(state.player);
