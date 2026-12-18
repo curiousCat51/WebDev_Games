@@ -24,10 +24,26 @@
         </svg>
       </button>
 
+      <!-- Start Bildschirm -->
+     <div id="titleOverlay" class="screen-overlay title">
+      <h1 class="title">Inversion</h1>
+      <button id="newGameBtn" class="title">Neues Spiel</button>
+      <button id="continueGameBtn" class="title">Fortsetzen</button>
+     </div>
+
       <div id="menuOverlay" class="screen-overlay visible">
-        <h2>Inversion</h2>
-        <p>Wähle ein Level zum Starten:</p>
+        <h2>Menu</h2>
+        <button id="levelSelect">Level Auswahl</button>
+        <button id="character">Charakter Anpassen</button>
+        <button id="settings">Einstellungen</button>
+        <button id="extras">Extras</button>
+        <button id="backToTitleBtn">Zurück zum Startbildschirm</button>
+      </div>
+      
+      <div id="levelSelectOverlay" class="screen-overlay">
+        <h2>Wähle ein Level</h2>
         <div id="levelButtons" class="button-group"></div>
+        <button id="backToMenuBtn">Zurück zum Hauptmenü</button>
       </div>
 
       <div id="pauseOverlay" class="screen-overlay">

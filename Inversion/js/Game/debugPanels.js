@@ -156,6 +156,18 @@ export const createDebugPanels = (session) => {
           session.getState().invulnerableTimer = flags.invincible ? Infinity : 0;
         } break;
 
+        case '/gOver':
+        {
+          session.getState().status = 'GAME_OVER';
+          session.notifySubscribers();
+        } break;
+
+        case '/gComplete':
+        {
+          session.getState().status = 'COMPLETED';
+          session.notifySubscribers();
+        } break;
+
         default:
         {
           console.log(`Ungültiger Befehl: ${command}`);

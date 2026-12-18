@@ -7,9 +7,11 @@ import { getRegisteredLevels } from './levels.js';
  */
 export const createGameSession = (onStateChange) => {
   const state = {
-    status: 'MENU', // 'MENU' | 'PLAYING' | 'PAUSED' | 'COMPLETED' | 'GAME_OVER'
+    SAVE_KEY: 'inversion_savegame',
+    status: 'TITLE', // 'TITLE' | 'MENU' | 'LEVEL_SELECT' | 'SETTINGS | 'PLAYING' | 'PAUSED' | 'COMPLETED' | 'GAME_OVER'
     currentLevelIndex: 0,
     currentLevel: null,
+    unlockedLevelCount: 1,
     currentGoal: { x: 0, y: 0 },
     player: null,
     entities: [],
@@ -32,6 +34,22 @@ export const createGameSession = (onStateChange) => {
       onStateChange({ ...state });
     }
   };
+
+  const startNewGame = () => {
+    state.score = 0;
+    state.playerLives = 3;
+    state.unlockedLevelCount = 1;
+    saveProgress();
+    loadLevel(0);
+  }
+
+  const continueGame = () => {
+    hasSaveGame();
+    state.unlockedLevelCount = localStorage.getItem("unlockedLevelCount");
+    state.score = localStorage.getItem("score");
+    state.playerLives = localStorage.getItem("playerLives");
+    state.status = 'MENU';
+  }
 
   const loadLevel = (levelIndex, playerLives = 3, score = 0, invulnerableTimer = 0) => {
     const levels = getRegisteredLevels();
@@ -62,7 +80,7 @@ export const createGameSession = (onStateChange) => {
   const nextLevel = () => {
     const levels = getRegisteredLevels();
     const nextIndex = (state.currentLevelIndex + 1) % levels.length;
-    loadLevel(nextIndex, state.playerLives, state.score, state.invulnerableTimer);
+    loadLevel(nextIndex, state.playerLives, state.score);
   };
 
   const togglePause = () => {
@@ -139,6 +157,8 @@ export const createGameSession = (onStateChange) => {
 
   const completeLevel = () => {
     state.status = 'COMPLETED';
+    state.unlockedLevels = Math.max(state.unlockedLevels, state.currentLevelIndex + 2);
+    saveProgress();
     notifySubscribers();
   }
 
@@ -196,6 +216,33 @@ export const createGameSession = (onStateChange) => {
     notifySubscribers();
   }
 
+  /**
+   * Speichert die Session Daten in den localStorage
+   */
+  const saveProgress = () => {
+    const SAVE_DATA = {
+      unlockedLevelCount: state.unlockedLevelCount,
+      score: state.score,
+      playerLives: state.playerLives
+    }
+
+    Object.entries(SAVE_DATA).forEach(([key, value]) => {
+      localStorage.setItem(key, String(value));
+    })
+  }
+
+  /**
+   * Prüft, ob ein Speicherstand existiert
+   */
+  const hasSaveGame = () => {
+    return !localStorage.getItem("unlockedLevelCount") === null && !localStorage.getItem("score") === null && !localStorage.getItem("playerLives") === null;
+  }
+
+  const openSreen = (screenName) => {
+    state.status = screenName;
+    notifySubscribers();
+  }
+
   return {
     getState: () => state,
     getLevels: getRegisteredLevels,
@@ -219,6 +266,12 @@ export const createGameSession = (onStateChange) => {
     updateSessionTimers,
     collectKey,
     hasKey,
-    activatePowerUp
+    activatePowerUp,
+    notifySubscribers,
+    hasSaveGame,
+    saveProgress,
+    openSreen,
+    startNewGame,
+    continueGame
   };
 };

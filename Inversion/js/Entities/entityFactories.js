@@ -282,7 +282,7 @@ export const createMovingPlatformEntity = (
   });
 
 // Gegner
-export const createEnemyEntity = (id, x, y, axis, minPos, maxPos, speed = 1.5) =>
+export const createEnemyEntity = (id, x, y, minPos, maxPos, speed = 1.5) =>
   createEntity({
     id,
     entityType: 'enemy',
@@ -296,20 +296,20 @@ export const createEnemyEntity = (id, x, y, axis, minPos, maxPos, speed = 1.5) =
         offsetY: 0,
         offsetRotation: 0,
         shape: createCapsuleShape(x, y, 24, 14, 0, {
-          fillColor: '#470179',
-          strokeColor: '#ff0000',
-          strokeWidth: 2
+          fillColor: '#ff0000',
+          strokeColor: '#470179',
+          strokeWidth: 5
         })
       }
     ],
     metadata: {
-      isDefeated: false,
-      damage: 1,
-      axis,
+      axis: 'horizontal',
       minPos,
       maxPos,
       speed,
       direction: 1,
+      isDefeated: false,
+      damage: 1,
       points: 50
     }
   });
@@ -616,8 +616,18 @@ export const createShieldPowerUpEntity = (id, x, y, duration = 480) =>
     }
   });
 
-// Gegner > Schießt mit Projektilen
-export const createShooterEnemyEntity = (id, x, y, facingDirection = -1, fireInterval = 120, projectileSpeed = 5.5) =>
+/**
+ * Erstellt einen stationären Projektil-Gegner, der in festen Intervallen feuert
+ * und durch einen Sprung von oben (Stomp) besiegt werden kann.
+ */
+export const createShooterEnemyEntity = (
+  id,
+  x,
+  y,
+  shootDirectionX = -1,
+  fireInterval = 120,
+  projectileSpeed = 5.5
+) =>
   createEntity({
     id,
     entityType: 'shooterEnemy',
@@ -626,6 +636,7 @@ export const createShooterEnemyEntity = (id, x, y, facingDirection = -1, fireInt
     isStatic: true,
     isSensor: true,
     parts: [
+      // Teil 0: Sechseckige Geschütz-Basis
       {
         offsetX: 0,
         offsetY: 0,
@@ -634,39 +645,52 @@ export const createShooterEnemyEntity = (id, x, y, facingDirection = -1, fireInt
           x,
           y,
           [
-            { x: -30, y: -20 },
-            { x: 0, y: -45 },
-            { x: 30, y: -20 },
-            { x: 20, y: 14 },
-            { x: 0, y: 6 },
-            { x: -20, y: 14 }
+            { x: -10, y: -14 },
+            { x: 10, y: -14 },
+            { x: 16, y: 0 },
+            { x: 10, y: 14 },
+            { x: -10, y: 14 },
+            { x: -16, y: 0 }
           ],
           0,
-          { fillColor: '#313131', strokeColor: '#31313131', strokeWidth: 0.5 }
+          { fillColor: '#470179', strokeColor: '#ff0000', strokeWidth: 2 }
         )
       },
+      // Teil 1: Kanonenrohr (zeigt automatisch in Schussrichtung)
       {
-        offsetX: 20 * facingDirection,
-        offsetY: -15,
+        offsetX: 14 * shootDirectionX,
+        offsetY: 0,
         offsetRotation: 0,
-        shape: createRectangleShape(x + 20 * facingDirection, y - 15, 40, 5, 0, {
-          fillColor: '#9c9c9c',
-          strokeColor: '#727272',
-          strokeWidth: 0.5
+        shape: createRectangleShape(x + 14 * shootDirectionX, y, 14, 8, 0, {
+          fillColor: '#2c3e50',
+          strokeColor: '#ff0000',
+          strokeWidth: 1.5
         })
       }
     ],
     metadata: {
-      fireInterval,
-      cooldownTimer: { ...fireInterval},
-      projectileSpeed,
+      isDefeated: false,
+      damage: 1,
       points: 75,
-      isDefeated: false
+      shootDirectionX,
+      fireInterval,
+      cooldownTimer: 60, // Erster Schuss bereits nach 1 Sekunde
+      projectileSpeed
     }
   });
 
-// Projektile
-export const createProjectileEntity = (id, x, y, lifeTime = 4) =>
+
+/**
+ * Erstellt ein geradlinig fliegendes Geschoss für Projektil-Gegner.
+ */
+export const createProjectileEntity = (
+  id,
+  x,
+  y,
+  velocityX,
+  velocityY = 0,
+  damage = 1
+) =>
   createEntity({
     id,
     entityType: 'projectile',
@@ -679,20 +703,22 @@ export const createProjectileEntity = (id, x, y, lifeTime = 4) =>
         offsetX: 0,
         offsetY: 0,
         offsetRotation: 0,
-        shape: createCapsuleShape(x, y, 0, 3, 0, {
-          fillColor: 'rgb(255, 98, 0)',
-          strokeColor: '#ff0000',
-          strokeWidth: 1
+        shape: createCapsuleShape(x, y, 8, 4, 0, {
+          fillColor: '#ff3838',
+          strokeColor: '#7d0000',
+          strokeWidth: 1.5
         })
       }
     ],
     metadata: {
-      velocityX: 1,
-      speed,
-      lifeTime,
+      velocityX,
+      velocityY,
+      lifeTime: 240, // Verschwindet nach ~4 Sekunden (bei 60 FPS)
+      damage,
       isDestroyed: false
     }
   });
+
 
 
 registerEntityBlueprint('player', (id, x, y) => createPlayerEntity(id, x, y));
